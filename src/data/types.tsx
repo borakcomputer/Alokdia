@@ -35,6 +35,7 @@ export type Leader = {
   text: string;
   textEn?: string;
   borderClass: string; // কার্ডের উপরের রঙিন দাগ
+  image?: string; // ছবি (ImgBB URL)
 };
 
 export type Alumnus = {
@@ -45,6 +46,7 @@ export type Alumnus = {
   universityEn?: string;
   batch: string;
   batchEn?: string;
+  image?: string; // ছবি (ImgBB URL)
 };
 
 export type ParentReview = {

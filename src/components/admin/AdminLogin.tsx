@@ -16,6 +16,7 @@ import {
   Users,
 } from "lucide-react";
 import { building, logo } from "@/data/photos";
+import { DATABASE_API } from "@/lib/database-api";
 
 const SCHOOL_NAME = "Alokdia High School";
 
@@ -25,8 +26,6 @@ export type AdminUser = {
   role: "superadmin" | "admin";
   status: "active" | "pending";
 };
-
-const DATABASE_API = `http://${typeof window === "undefined" ? "127.0.0.1" : window.location.hostname}:8765/api`;
 
 export async function adminApi<T>(path: string, body?: unknown, method = "POST"): Promise<T> {
   const init: RequestInit = { method, credentials: "include" };

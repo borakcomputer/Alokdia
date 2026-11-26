@@ -6,10 +6,10 @@
 // ======================================================================
 import { useCallback, useEffect, useState } from "react";
 import { SCHOOL } from "@/data/site";
+import { DATABASE_API } from "@/lib/database-api";
 
 const PREFIX = "alokdia:data:";
 const EVENT = "alokdia:data-changed";
-const DATABASE_API = `http://${typeof window === "undefined" ? "127.0.0.1" : window.location.hostname}:8765/api`;
 
 export type CollectionKey =
   | "notices"

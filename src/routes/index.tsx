@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
@@ -484,8 +484,17 @@ function HomeLeaders({ leaders }: { leaders: Leader[] }) {
               key={leader.id}
               className={`rounded-2xl border border-t-4 bg-background p-6 text-center shadow-card ${leader.borderClass}`}
             >
-              <div className="mx-auto grid h-28 w-28 place-items-center rounded-full bg-muted">
-                <User className="h-12 w-12 text-muted-foreground" />
+              <div className="mx-auto grid h-28 w-28 place-items-center overflow-hidden rounded-full bg-muted border-2 border-primary/20">
+                {leader.image ? (
+                  <img
+                    src={leader.image}
+                    alt={localized(leader.name, leader.nameEn)}
+                    className="h-full w-full object-cover"
+                    loading="lazy"
+                  />
+                ) : (
+                  <User className="h-12 w-12 text-muted-foreground" />
+                )}
               </div>
               <p className="mt-4 text-sm font-bold text-secondary">
                 {localized(leader.tag, leader.tagEn)}
@@ -637,18 +646,43 @@ function HomeAbout() {
 function HomeAlumni({ alumni }: { alumni: Alumnus[] }) {
   const { localized } = useLanguage();
 
+  const displayList = useMemo(() => {
+    if (!alumni.length) return [];
+    let list = [...alumni];
+    while (list.length < 8) {
+      list = [...list, ...alumni];
+    }
+    return [...list, ...list];
+  }, [alumni]);
+
   return (
-    <section className="bg-card py-14">
+    <section className="overflow-hidden bg-card py-14">
       <div className="mx-auto max-w-7xl px-4">
         <HomeSectionTitle kicker="গর্বিত প্রাক্তন শিক্ষার্থী" title="আলোকদিয়ার তারকারা" />
-        <div className="mt-8 flex snap-x gap-5 overflow-x-auto pb-3">
-          {alumni.map((item) => (
+      </div>
+
+      <div className="relative mt-8 w-full overflow-hidden">
+        {/* Soft edge gradients */}
+        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-12 bg-gradient-to-r from-card to-transparent sm:w-24" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-12 bg-gradient-to-l from-card to-transparent sm:w-24" />
+
+        <div className="animate-marquee-infinite flex gap-5 py-4">
+          {displayList.map((item, index) => (
             <article
-              key={item.id}
-              className="w-56 shrink-0 snap-start rounded-2xl border bg-background p-5 text-center shadow-card"
+              key={`${item.id}-${index}`}
+              className="w-56 shrink-0 rounded-2xl border bg-background p-5 text-center shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
             >
-              <div className="mx-auto grid h-24 w-24 place-items-center rounded-full bg-muted">
-                <User className="h-10 w-10 text-muted-foreground" />
+              <div className="mx-auto grid h-24 w-24 place-items-center overflow-hidden rounded-full bg-muted border-2 border-primary/20">
+                {item.image ? (
+                  <img
+                    src={item.image}
+                    alt={localized(item.name, item.nameEn)}
+                    className="h-full w-full object-cover"
+                    loading="lazy"
+                  />
+                ) : (
+                  <User className="h-10 w-10 text-muted-foreground" />
+                )}
               </div>
               <h3 className="mt-3 font-bold">
                 {localized(item.name, item.nameEn).replace(/ \d+$/, "")}{" "}
@@ -781,13 +815,15 @@ function HomeNewsEvents({ events, categories }: { events: EventItem[]; categorie
 function HomePhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
   const { t, localized } = useLanguage();
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
-  const activePhoto = activeIndex === null ? null : photos[activeIndex];
+  // হোমপেজে শুধুমাত্র সর্বশেষ ১২টি ছবি দেখাবে
+  const displayPhotos = useMemo(() => photos.slice(0, 12), [photos]);
+  const activePhoto = activeIndex === null ? null : displayPhotos[activeIndex];
   const showPrevious = () =>
     setActiveIndex((index) =>
-      index === null ? null : (index - 1 + photos.length) % photos.length,
+      index === null ? null : (index - 1 + displayPhotos.length) % displayPhotos.length,
     );
   const showNext = () =>
-    setActiveIndex((index) => (index === null ? null : (index + 1) % photos.length));
+    setActiveIndex((index) => (index === null ? null : (index + 1) % displayPhotos.length));
 
   return (
     <>
@@ -799,7 +835,7 @@ function HomePhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
           href="/gallery"
         />
         <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
-          {photos.map((photo, index) => (
+          {displayPhotos.map((photo, index) => (
             <figure
               key={photo.id}
               className="group relative overflow-hidden rounded-xl shadow-card"
@@ -825,6 +861,18 @@ function HomePhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
             </figure>
           ))}
         </div>
+
+        {photos.length > 12 && (
+          <div className="mt-8 text-center">
+            <Link
+              to="/gallery"
+              className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/5 px-6 py-2.5 text-sm font-semibold text-primary transition-all duration-200 hover:bg-primary hover:text-primary-foreground hover:shadow-md"
+            >
+              {localized(`সকল ছবি দেখুন (${photos.length}টি)`, `View All Photos (${photos.length})`)}
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        )}
       </section>
       <Dialog
         open={activePhoto !== null}
@@ -842,7 +890,7 @@ function HomePhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
                 {localized(activePhoto.caption, activePhoto.captionEn)}
               </DialogTitle>
               <DialogDescription className="sr-only">
-                {t("ছবি")} {t(String(activeIndex + 1))} {t("এর মধ্যে")} {t(String(photos.length))}
+                {t("ছবি")} {t(String(activeIndex + 1))} {t("এর মধ্যে")} {t(String(displayPhotos.length))}
               </DialogDescription>
               <div className="relative flex min-h-48 items-center justify-center">
                 <img
@@ -850,7 +898,7 @@ function HomePhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
                   alt={localized(activePhoto.caption, activePhoto.captionEn)}
                   className="max-h-[75vh] max-w-full object-contain"
                 />
-                {photos.length > 1 && (
+                {displayPhotos.length > 1 && (
                   <>
                     <button
                       type="button"
@@ -874,7 +922,7 @@ function HomePhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
               <p className="text-center text-sm font-medium text-white">
                 {localized(activePhoto.caption, activePhoto.captionEn)}
                 <span className="ml-2 text-white/70">
-                  ({t(String(activeIndex + 1))}/{t(String(photos.length))})
+                  ({t(String(activeIndex + 1))}/{t(String(displayPhotos.length))})
                 </span>
               </p>
             </>
@@ -1149,7 +1197,7 @@ function HomeFooter() {
         </div>
       </div>
       <div className="h-1 bg-rule" />
-      <div className="flex flex-col items-center justify-between gap-1 px-10 py-4 text-center text-xs opacity-70 sm:flex-row sm:gap-2">
+      <div className="flex flex-col items-center justify-between gap-1 lg:px-80 py-4 text-center text-xs opacity-70 sm:flex-row sm:gap-2">
         <p>{localized(SCHOOL.copyright, SCHOOL.copyrightEn)}</p>
         <span className="hidden sm:inline" aria-hidden="true">
           ·
@@ -1174,8 +1222,8 @@ function HomeFooter() {
 
 // ====old======>>
 
-// import { createFileRoute } from "@tanstack/react-router";
-// import { useEffect, useMemo, useState } from "react";
+// import { createFileRoute, Link } from "@tanstack/react-router";
+ // import { useEffect, useMemo, useState } from "react";
 // import {
 //   ArrowRight,
 //   BarChart3,

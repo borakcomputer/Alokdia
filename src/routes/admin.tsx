@@ -220,7 +220,9 @@ const SECTIONS: Section[] = [
     defaults: leaders as Item[],
     titleKey: "name",
     subtitleKey: "tag",
+    imageKey: "image",
     fields: [
+      { key: "image", label: "Photo", type: "image", optional: true },
       {
         key: "tag",
         englishKey: "tagEn",
@@ -249,7 +251,9 @@ const SECTIONS: Section[] = [
     defaults: alumni as Item[],
     titleKey: "name",
     subtitleKey: "university",
+    imageKey: "image",
     fields: [
+      { key: "image", label: "Photo", type: "image", optional: true },
       { key: "name", englishKey: "nameEn", label: "Name", type: "text" },
       { key: "university", englishKey: "universityEn", label: "Current institution", type: "text" },
       {
@@ -530,9 +534,9 @@ function CollectionManager({ section }: { section: Section }) {
   function save(item: Item) {
     if (isNew) {
       const id = items.reduce((m, i) => Math.max(m, i.id), 0) + 1;
-      // Notices and events are added to the top; other items are added to the bottom.
+      // Notices, events, and gallery are added to the top (newest first); other items are added to the bottom.
       const next =
-        section.key === "notices" || section.key === "events"
+        section.key === "notices" || section.key === "events" || section.key === "gallery"
           ? [{ ...item, id }, ...items]
           : [...items, { ...item, id }];
       persist(next, "Item added.");

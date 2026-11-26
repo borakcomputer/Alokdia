@@ -9,22 +9,25 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 export function PhotoGallery({
   photos,
   allPhotosHref,
+  maxItems,
 }: {
   photos: GalleryPhoto[];
   allPhotosHref?: string;
+  maxItems?: number;
 }) {
   const { t, localized } = useLanguage();
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
-  const activePhoto = activeIndex === null ? null : photos[activeIndex];
+  const displayPhotos = maxItems ? photos.slice(0, maxItems) : photos;
+  const activePhoto = activeIndex === null ? null : displayPhotos[activeIndex];
 
   const showPrevious = () => {
     setActiveIndex((index) =>
-      index === null ? null : (index - 1 + photos.length) % photos.length,
+      index === null ? null : (index - 1 + displayPhotos.length) % displayPhotos.length,
     );
   };
 
   const showNext = () => {
-    setActiveIndex((index) => (index === null ? null : (index + 1) % photos.length));
+    setActiveIndex((index) => (index === null ? null : (index + 1) % displayPhotos.length));
   };
 
   return (
@@ -36,7 +39,7 @@ export function PhotoGallery({
           {...(allPhotosHref ? { action: "সব দেখুন", href: allPhotosHref } : {})}
         />
         <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
-          {photos.map((photo, index) => (
+          {displayPhotos.map((photo, index) => (
             <figure
               key={photo.id}
               className="group relative overflow-hidden rounded-xl shadow-card"
@@ -80,7 +83,7 @@ export function PhotoGallery({
                 {localized(activePhoto.caption, activePhoto.captionEn)}
               </DialogTitle>
               <DialogDescription className="sr-only">
-                {t("ছবি")} {t(String(activeIndex + 1))} {t("এর মধ্যে")} {t(String(photos.length))}
+                {t("ছবি")} {t(String(activeIndex + 1))} {t("এর মধ্যে")} {t(String(displayPhotos.length))}
               </DialogDescription>
               <div className="relative flex min-h-48 items-center justify-center">
                 <img
@@ -88,7 +91,7 @@ export function PhotoGallery({
                   alt={localized(activePhoto.caption, activePhoto.captionEn)}
                   className="max-h-[75vh] max-w-full object-contain"
                 />
-                {photos.length > 1 && (
+                {displayPhotos.length > 1 && (
                   <>
                     <button
                       type="button"
@@ -112,7 +115,7 @@ export function PhotoGallery({
               <p className="text-center text-sm font-medium text-white">
                 {localized(activePhoto.caption, activePhoto.captionEn)}
                 <span className="ml-2 text-white/70">
-                  ({t(String(activeIndex + 1))}/{t(String(photos.length))})
+                  ({t(String(activeIndex + 1))}/{t(String(displayPhotos.length))})
                 </span>
               </p>
             </>

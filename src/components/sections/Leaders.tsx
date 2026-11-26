@@ -17,8 +17,17 @@ export function Leaders({ leaders }: { leaders: Leader[] }) {
               key={m.id}
               className={`rounded-2xl border border-t-4 bg-background p-6 text-center shadow-card ${m.borderClass}`}
             >
-              <div className="mx-auto grid h-28 w-28 place-items-center rounded-full bg-muted">
-                <User className="h-12 w-12 text-muted-foreground" />
+              <div className="mx-auto grid h-28 w-28 place-items-center overflow-hidden rounded-full bg-muted border-2 border-primary/20">
+                {m.image ? (
+                  <img
+                    src={m.image}
+                    alt={localized(m.name, m.nameEn)}
+                    className="h-full w-full object-cover"
+                    loading="lazy"
+                  />
+                ) : (
+                  <User className="h-12 w-12 text-muted-foreground" />
+                )}
               </div>
               <p className="mt-4 text-sm font-bold text-secondary">{localized(m.tag, m.tagEn)}</p>
               <h3 className="text-xl font-bold">{localized(m.name, m.nameEn)}</h3>

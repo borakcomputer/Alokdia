@@ -1,4 +1,4 @@
-const DATABASE_API = `http://${typeof window === "undefined" ? "127.0.0.1" : window.location.hostname}:8765/api`;
+import { DATABASE_API } from "@/lib/database-api";
 
 type ImgbbResponse = {
   url?: string;

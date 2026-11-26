@@ -4,7 +4,9 @@
   "sideEffects": false,
   "type": "module",
   "scripts": {
-    "dev": "vite dev",
+    "dev": "concurrently -k -n \"FRONTEND,BACKEND\" -c \"cyan,magenta\" \"vite dev\" \"npm run dev --prefix ../Alokdia-Back-main\"",
+    "dev:frontend": "vite dev",
+    "dev:backend": "npm run dev --prefix ../Alokdia-Back-main",
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint .",
