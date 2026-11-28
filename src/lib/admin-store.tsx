@@ -61,6 +61,10 @@ async function databaseRequest<T>(path: string, method = "GET", body?: unknown):
     init.body = JSON.stringify(body);
   }
   const response = await fetch(`${DATABASE_API}${path}`, { ...init, credentials: "include" });
+  const contentType = response.headers.get("content-type") || "";
+  if (!contentType.includes("application/json")) {
+    throw new Error(`Database request returned non-JSON response (${response.status})`);
+  }
   const result = (await response.json()) as T & { error?: string };
   if (!response.ok) throw new Error(result.error ?? `Database request failed (${response.status})`);
   return result;

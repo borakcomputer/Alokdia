@@ -768,7 +768,7 @@ function HomeAlumni({ alumni }: { alumni: Alumnus[] }) {
                 )}
               </div>
               <h3 className="mt-3 font-bold text-foreground text-sm sm:text-base">
-                {localized(item.name, item.nameEn).replace(/ \d+$/, "")}{" "}
+                {(localized(item.name, item.nameEn) || "").replace(/ \d+$/, "")}{" "}
                 {localized(item.name, item.nameEn).match(/ \d+$/)?.[0] ?? ""}
               </h3>
               <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
@@ -776,7 +776,7 @@ function HomeAlumni({ alumni }: { alumni: Alumnus[] }) {
               </p>
               <p className="mt-1.5 text-xs font-semibold text-secondary">
                 {localized("ব্যাচ", "Batch")}{" "}
-                {localized(item.batch, item.batchEn).match(/\d+$/)?.[0] ?? ""}
+                {(localized(item.batch, item.batchEn) || "").match(/\d+$/)?.[0] ?? ""}
               </p>
             </article>
           ))}
@@ -1288,7 +1288,7 @@ function HomeFooter() {
             <li className="flex gap-2">
               <Globe className="h-4 w-4 shrink-0" aria-hidden="true" />{" "}
               <a href={SCHOOL.website} target="_blank" rel="noreferrer">
-                {SCHOOL.website.replace("https://www.", "")}
+                {(SCHOOL.website || "").replace("https://www.", "")}
               </a>
             </li>
           </ul>

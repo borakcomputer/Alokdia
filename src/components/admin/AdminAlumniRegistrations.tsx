@@ -149,14 +149,14 @@ export function AdminAlumniRegistrations() {
     if (!filteredItems.length) return;
     const headers = ["Name", "Batch", "Section", "Phone", "WhatsApp", "Email", "Profession", "Address", "Date"];
     const rows = filteredItems.map((i) => [
-      `"${i.name.replace(/"/g, '""')}"`,
-      `"${i.batch}"`,
-      `"${i.section.replace(/"/g, '""')}"`,
-      `"${i.phone}"`,
-      `"${i.whatsapp}"`,
-      `"${i.email}"`,
-      `"${i.profession.replace(/"/g, '""')}"`,
-      `"${i.address.replace(/"/g, '""')}"`,
+      `"${(i.name || "").replace(/"/g, '""')}"`,
+      `"${i.batch || ""}"`,
+      `"${(i.section || "").replace(/"/g, '""')}"`,
+      `"${i.phone || ""}"`,
+      `"${i.whatsapp || ""}"`,
+      `"${i.email || ""}"`,
+      `"${(i.profession || "").replace(/"/g, '""')}"`,
+      `"${(i.address || "").replace(/"/g, '""')}"`,
       `"${new Date(i.createdAt).toLocaleDateString()}"`,
     ]);
     const csvContent = "\uFEFF" + [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
@@ -468,8 +468,8 @@ function AlumnusCard({
   onDelete: () => void;
   onViewPhoto: (url: string) => void;
 }) {
-  const cleanPhone = alumnus.phone.replace(/[^0-9]/g, "");
-  const cleanWhatsApp = (alumnus.whatsapp || alumnus.phone).replace(/[^0-9]/g, "");
+  const cleanPhone = (alumnus.phone || "").replace(/[^0-9]/g, "");
+  const cleanWhatsApp = (alumnus.whatsapp || alumnus.phone || "").replace(/[^0-9]/g, "");
   const waUrl = cleanWhatsApp ? `https://wa.me/${cleanWhatsApp.startsWith("88") ? cleanWhatsApp : `88${cleanWhatsApp}`}` : null;
 
   return (

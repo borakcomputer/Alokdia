@@ -33,9 +33,26 @@ export async function adminApi<T>(path: string, body?: unknown, method = "POST")
     init.headers = { "content-type": "application/json" };
     init.body = JSON.stringify(body);
   }
-  const response = await fetch(`${DATABASE_API}${path}`, init);
+  let response: Response;
+  try {
+    response = await fetch(`${DATABASE_API}${path}`, init);
+  } catch (err: any) {
+    throw new Error("সার্ভারের সাথে সংযোগ স্থাপন করা যায়নি। অনুগ্রহ করে ব্যাকএন্ড চালু আছে কিনা যাচাই করুন।");
+  }
+
+  const contentType = response.headers.get("content-type") || "";
+  if (!contentType.includes("application/json")) {
+    const text = await response.text();
+    if (text.includes("<!DOCTYPE") || text.includes("<html")) {
+      throw new Error(
+        "ব্যাকএন্ড API সার্ভার পাওয়া যায়নি বা অফলাইনে আছে। Vercel-এ ডিপ্লয় করার পর Settings -> Environment Variables-এ VITE_BACKEND_API ভ্যালুটি ব্যাকএন্ডের সঠিক লিঙ্কে সেট করা থাকতে হবে।"
+      );
+    }
+    throw new Error(`সার্ভার থেকে অপ্রত্যাশিত প্রতিক্রিয়া এসেছে (${response.status})`);
+  }
+
   const result = (await response.json()) as T & { error?: string };
-  if (!response.ok) throw new Error(result.error ?? `Request failed (${response.status})`);
+  if (!response.ok) throw new Error(result.error ?? `অনুরোধ ব্যর্থ হয়েছে (${response.status})`);
   return result;
 }
 

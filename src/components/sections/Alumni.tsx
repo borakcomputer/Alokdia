@@ -57,12 +57,12 @@ export function Alumni({ alumni }: { alumni: Alumnus[] }) {
                 )}
               </div>
               <h3 className="mt-3 font-bold">
-                {localized(a.name, a.nameEn).replace(/ \d+$/, "")}{" "}
-                {localized(a.name, a.nameEn).match(/ \d+$/)?.[0] ?? ""}
+                {(localized(a.name, a.nameEn) || "").replace(/ \d+$/, "")}{" "}
+                {(localized(a.name, a.nameEn) || "").match(/ \d+$/)?.[0] ?? ""}
               </h3>
               <p className="text-sm text-muted-foreground">{localized(a.university, a.universityEn)}</p>
               <p className="mt-1 text-xs font-semibold text-secondary">
-                {localized("ব্যাচ", "Batch")} {localized(a.batch, a.batchEn).match(/\d+$/)?.[0] ?? ""}
+                {localized("ব্যাচ", "Batch")} {(localized(a.batch, a.batchEn) || "").match(/\d+$/)?.[0] ?? ""}
               </p>
             </article>
           ))}

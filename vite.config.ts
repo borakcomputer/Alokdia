@@ -7,6 +7,10 @@
 import http from "node:http";
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
+if (process.env.VERCEL && !process.env.NITRO_PRESET) {
+  process.env.NITRO_PRESET = "vercel";
+}
+
 function apiProxyPlugin() {
   return {
     name: "api-backend-proxy",

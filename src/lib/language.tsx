@@ -355,12 +355,14 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }, [language, languageReady]);
 
   const translate = (text: string) => {
+    if (text === null || text === undefined) return "";
+    const str = String(text);
     if (language === "en") {
-      return translations[text] ?? text.replace(/[০-৯]/g, bengaliToEnglishDigit);
+      return translations[str] ?? str.replace(/[০-৯]/g, bengaliToEnglishDigit);
     }
     return (
-      bengaliByEnglish[text] ??
-      text
+      bengaliByEnglish[str] ??
+      str
         .replace(/\bEIIN\b/gi, "ইআইআইএন")
         .replace(/\bSSC\b/gi, "এসএসসি")
         .replace(/\bJSC\b/gi, "জেএসসি")
@@ -373,7 +375,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     setLanguage: (nextLanguage) => setLanguage(nextLanguage),
     t: translate,
     localized: (bengali, english) =>
-      language === "en" && english?.trim() ? english : translate(bengali),
+      language === "en" && english?.trim() ? english : translate(bengali ?? ""),
   };
 
   return (
