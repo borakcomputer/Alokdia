@@ -1,0 +1,591 @@
+import {
+  createHash,
+  randomBytes,
+  randomUUID,
+  scrypt as scryptCallback,
+  timingSafeEqual,
+} from "node:crypto";
+import { promisify } from "node:util";
+import dns from "node:dns";
+import { MongoClient, Collection, Db } from "mongodb";
+
+try {
+  dns.setServers(["8.8.8.8", "1.1.1.1", "8.8.4.4"]);
+} catch {}
+
+const scrypt = promisify(scryptCallback);
+
+let client: MongoClient | null = null;
+let data: Collection;
+let users: Collection;
+let sessions: Collection;
+let passwordResets: Collection;
+let alumniRegistrations: Collection;
+let dbPromise: Promise<void> | null = null;
+
+const loginAttempts = new Map<string, number[]>();
+const passwordResetAttempts = new Map<string, number[]>();
+const alumniSubmitAttempts = new Map<string, number[]>();
+
+const collectionKeys = new Set([
+  "notices",
+  "events",
+  "gallery",
+  "slides",
+  "leaders",
+  "alumni",
+  "parents",
+  "achievements",
+  "quick",
+  "results",
+]);
+
+const DEFAULT_MONGO_URI =
+  "mongodb+srv://alokdia:0nFyLBo6Ts86EZ5O@mahedi.wglrehg.mongodb.net/";
+const DEFAULT_MONGO_DB = "alokdia_school";
+const DEFAULT_ADMIN_USER = "alokdia";
+const DEFAULT_ADMIN_PASS = "alokdia1995";
+
+function hashToken(token: string): string {
+  return createHash("sha256").update(token).digest("hex");
+}
+
+function getCookies(request: Request): Record<string, string> {
+  try {
+    const cookieHeader = request.headers.get("cookie") ?? "";
+    return Object.fromEntries(
+      cookieHeader
+        .split(";")
+        .map((cookie) => cookie.trim().split("="))
+        .filter(([name, value]) => name && value)
+        .map(([name, ...value]) => {
+          try {
+            return [name, decodeURIComponent(value.join("="))];
+          } catch {
+            return [name, value.join("=")];
+          }
+        }),
+    );
+  } catch {
+    return {};
+  }
+}
+
+async function createPasswordHash(password: string) {
+  const salt = randomBytes(16);
+  const hash = (await scrypt(password, salt, 64)) as Buffer;
+  return {
+    salt: salt.toString("hex"),
+    passwordHash: Buffer.from(hash).toString("hex"),
+  };
+}
+
+async function verifyPassword(password: string, user: any): Promise<boolean> {
+  const hash = (await scrypt(
+    password,
+    Buffer.from(user.passwordSalt, "hex"),
+    64,
+  )) as Buffer;
+  return timingSafeEqual(Buffer.from(hash), Buffer.from(user.passwordHash, "hex"));
+}
+
+function validUsername(value: unknown): value is string {
+  return typeof value === "string" && /^[a-zA-Z0-9._-]{3,32}$/.test(value);
+}
+
+function validPassword(value: unknown): value is string {
+  return typeof value === "string" && value.length >= 8 && value.length <= 256;
+}
+
+function allowRateLimitedAttempt(
+  store: Map<string, number[]>,
+  key: string,
+  limit: number,
+  windowMs: number,
+): boolean {
+  const now = Date.now();
+  const attempts = (store.get(key) ?? []).filter((at) => now - at < windowMs);
+  if (attempts.length >= limit) {
+    store.set(key, attempts);
+    return false;
+  }
+  attempts.push(now);
+  store.set(key, attempts);
+  return true;
+}
+
+function publicUser(user: any) {
+  return {
+    id: user._id,
+    username: user.username,
+    role: user.role,
+    status: user.status,
+  };
+}
+
+async function getSession(request: Request) {
+  const authHeader = request.headers.get("authorization");
+  const bearerToken = authHeader?.replace(/^Bearer\s+/i, "").trim();
+  const cookieToken = getCookies(request).alokdia_session;
+  const token = bearerToken || cookieToken;
+
+  if (!token) return null;
+  const session = await sessions.findOne({
+    _id: hashToken(token) as any,
+    expiresAt: { $gt: new Date() },
+  });
+  if (!session) return null;
+  const user = await users.findOne({ _id: session.userId, status: "active" });
+  return user ? { session, user } : null;
+}
+
+function jsonResponse(data: unknown, status = 200, extraHeaders: Record<string, string> = {}): Response {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store",
+      ...extraHeaders,
+    },
+  });
+}
+
+function isValidItems(value: unknown): boolean {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (item) => item && typeof item === "object" && Number.isSafeInteger(item.id),
+    ) &&
+    new Set(value.map((item) => item.id)).size === value.length
+  );
+}
+
+async function ensureSuperAdmin(): Promise<void> {
+  const superAdminUsername = (process.env.SUPER_ADMIN_USERNAME || DEFAULT_ADMIN_USER).trim();
+  const superAdminPassword = process.env.SUPER_ADMIN_PASSWORD || DEFAULT_ADMIN_PASS;
+
+  const existing = await users.findOne({ role: "superadmin" });
+  const { salt, passwordHash } = await createPasswordHash(superAdminPassword);
+
+  if (existing) {
+    await users.updateOne(
+      { _id: existing._id },
+      {
+        $set: {
+          username: superAdminUsername,
+          usernameNormalized: superAdminUsername.toLowerCase(),
+          passwordSalt: salt,
+          passwordHash,
+          status: "active",
+        },
+      },
+    );
+    return;
+  }
+
+  await users.insertOne({
+    _id: randomUUID() as any,
+    username: superAdminUsername,
+    usernameNormalized: superAdminUsername.toLowerCase(),
+    passwordSalt: salt,
+    passwordHash,
+    role: "superadmin",
+    status: "active",
+    createdAt: new Date(),
+  });
+}
+
+export async function initDb(): Promise<void> {
+  if (client) return;
+  if (dbPromise) return dbPromise;
+
+  dbPromise = (async () => {
+    try {
+      const mongoUri = process.env.MONGODB_URI || DEFAULT_MONGO_URI;
+      client = new MongoClient(mongoUri, { serverSelectionTimeoutMS: 10000 });
+      await client.connect();
+      const database: Db = client.db(process.env.MONGODB_DB || DEFAULT_MONGO_DB);
+      data = database.collection("alokdia_data");
+      users = database.collection("admin_users");
+      sessions = database.collection("admin_sessions");
+      passwordResets = database.collection("admin_password_resets");
+      alumniRegistrations = database.collection("alumni_registrations");
+
+      await users.createIndex({ usernameNormalized: 1 }, { unique: true });
+      await sessions.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+      await passwordResets.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+      await alumniRegistrations.createIndex({ batch: 1, section: 1 });
+      await alumniRegistrations.createIndex({ createdAt: -1 });
+      await ensureSuperAdmin();
+    } catch (err) {
+      client = null;
+      dbPromise = null;
+      throw err;
+    }
+  })();
+
+  return dbPromise;
+}
+
+export async function handleApiRequest(request: Request): Promise<Response | null> {
+  const url = new URL(request.url);
+  if (!url.pathname.startsWith("/api")) return null;
+
+  if (request.method === "OPTIONS") {
+    return new Response(null, {
+      status: 204,
+      headers: {
+        "access-control-allow-origin": "*",
+        "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS",
+        "access-control-allow-headers": "content-type, authorization, cookie",
+      },
+    });
+  }
+
+  try {
+    await initDb();
+
+    // Health check
+    if (url.pathname === "/api" || url.pathname === "/api/health") {
+      return jsonResponse({ ok: true, message: "Alokdia Full-Stack API is running" });
+    }
+
+    // Current Session
+    if (url.pathname === "/api/auth/me" && request.method === "GET") {
+      const auth = await getSession(request);
+      return jsonResponse({ user: auth ? publicUser(auth.user) : null });
+    }
+
+    // Login
+    if (url.pathname === "/api/auth/login" && request.method === "POST") {
+      const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+      const attempts = loginAttempts.get(ip) ?? [];
+      const recentAttempts = attempts.filter((at) => Date.now() - at < 60_000);
+      if (recentAttempts.length >= 10) {
+        return jsonResponse({ error: "Too many sign-in attempts. Try again in one minute." }, 429);
+      }
+
+      let body: any = {};
+      try {
+        body = await request.json();
+      } catch {
+        return jsonResponse({ error: "Invalid JSON body." }, 400);
+      }
+
+      if (typeof body.username !== "string" || typeof body.password !== "string") {
+        return jsonResponse({ error: "Username and password are required." }, 400);
+      }
+
+      const user = await users.findOne({
+        usernameNormalized: body.username.trim().toLowerCase(),
+      });
+      if (!user || !(await verifyPassword(body.password, user))) {
+        recentAttempts.push(Date.now());
+        loginAttempts.set(ip, recentAttempts);
+        return jsonResponse({ error: "Incorrect username or password." }, 401);
+      }
+      if (user.status !== "active") {
+        return jsonResponse({ error: "This account is awaiting Super Admin approval." }, 403);
+      }
+
+      loginAttempts.delete(ip);
+      const token = randomBytes(32).toString("base64url");
+      const expiresAt = new Date(
+        Date.now() + (body.remember === true ? 30 : 1) * 24 * 60 * 60 * 1000,
+      );
+      await sessions.insertOne({
+        _id: hashToken(token) as any,
+        userId: user._id,
+        expiresAt,
+        createdAt: new Date(),
+      });
+
+      const maxAge = Math.max(0, Math.floor((expiresAt.getTime() - Date.now()) / 1000));
+      const setCookie = `alokdia_session=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/api; Max-Age=${maxAge}`;
+
+      return jsonResponse(
+        { user: publicUser(user), token },
+        200,
+        { "set-cookie": setCookie },
+      );
+    }
+
+    // Logout
+    if (url.pathname === "/api/auth/logout" && request.method === "POST") {
+      const auth = await getSession(request);
+      if (auth) {
+        await sessions.deleteOne({ _id: auth.session._id });
+      }
+      return jsonResponse({ ok: true }, 200, {
+        "set-cookie": "alokdia_session=; Path=/api; Max-Age=0",
+      });
+    }
+
+    // Change Username
+    if (url.pathname === "/api/auth/change-username" && request.method === "POST") {
+      const auth = await getSession(request);
+      if (!auth) return jsonResponse({ error: "Please sign in to continue." }, 401);
+
+      const body: any = await request.json();
+      const username = typeof body.username === "string" ? body.username.trim() : "";
+      if (!validUsername(username) || typeof body.currentPassword !== "string") {
+        return jsonResponse({ error: "Username must be 3-32 letters/numbers/._-." }, 400);
+      }
+      if (!(await verifyPassword(body.currentPassword, auth.user))) {
+        return jsonResponse({ error: "Current password is incorrect." }, 401);
+      }
+      try {
+        await users.updateOne(
+          { _id: auth.user._id },
+          {
+            $set: {
+              username,
+              usernameNormalized: username.toLowerCase(),
+              updatedAt: new Date(),
+            },
+          },
+        );
+      } catch (error: any) {
+        if (error?.code === 11000) {
+          return jsonResponse({ error: "That username is already in use." }, 409);
+        }
+        throw error;
+      }
+      return jsonResponse({ user: { ...publicUser(auth.user), username } });
+    }
+
+    // Change Password
+    if (url.pathname === "/api/auth/change-password" && request.method === "POST") {
+      const auth = await getSession(request);
+      if (!auth) return jsonResponse({ error: "Please sign in to continue." }, 401);
+
+      const body: any = await request.json();
+      if (typeof body.currentPassword !== "string" || !validPassword(body.password)) {
+        return jsonResponse({ error: "New password must be at least 8 characters." }, 400);
+      }
+      if (!(await verifyPassword(body.currentPassword, auth.user))) {
+        return jsonResponse({ error: "Current password is incorrect." }, 401);
+      }
+      const { salt, passwordHash } = await createPasswordHash(body.password);
+      await users.updateOne(
+        { _id: auth.user._id },
+        { $set: { passwordSalt: salt, passwordHash, updatedAt: new Date() } },
+      );
+      await sessions.deleteMany({ userId: auth.user._id, _id: { $ne: auth.session._id } });
+      return jsonResponse({ ok: true });
+    }
+
+    // Alumni Registration
+    if (url.pathname === "/api/alumni/register" && request.method === "POST") {
+      const body: any = await request.json();
+      const name = typeof body.name === "string" ? body.name.trim() : "";
+      const phone = typeof body.phone === "string" ? body.phone.trim() : "";
+      const whatsapp = typeof body.whatsapp === "string" ? body.whatsapp.trim() : "";
+      const email = typeof body.email === "string" ? body.email.trim() : "";
+      const batch = typeof body.batch === "string" ? body.batch.trim() : "";
+      const section = typeof body.section === "string" ? body.section.trim() : "";
+      const profession = typeof body.profession === "string" ? body.profession.trim() : "";
+      const address = typeof body.address === "string" ? body.address.trim() : "";
+      let photo = typeof body.photo === "string" ? body.photo.trim() : "";
+
+      if (!name || name.length < 2 || name.length > 100) {
+        return jsonResponse({ error: "অনুগ্রহ করে আপনার সঠিক নাম প্রদান করুন।" }, 400);
+      }
+      if (!phone || phone.length < 6 || phone.length > 25) {
+        return jsonResponse({ error: "অনুগ্রহ করে আপনার সঠিক মোবাইল নম্বর প্রদান করুন।" }, 400);
+      }
+      if (!batch || batch.length < 1 || batch.length > 30) {
+        return jsonResponse({ error: "অনুগ্রহ করে আপনার পাসের সন বা ব্যাচ প্রদান করুন।" }, 400);
+      }
+
+      if (
+        photo &&
+        photo.startsWith("data:image/") &&
+        (process.env.IMGBB_API_KEY || "38e192da06ac6b9d648e5ae307b24d48")
+      ) {
+        try {
+          const apiKey = process.env.IMGBB_API_KEY || "38e192da06ac6b9d648e5ae307b24d48";
+          const form = new FormData();
+          form.set("image", photo.slice(photo.indexOf(",") + 1));
+          const uploadRes = await fetch(
+            `https://api.imgbb.com/1/upload?key=${encodeURIComponent(apiKey)}`,
+            { method: "POST", body: form },
+          );
+          const uploadJson: any = await uploadRes.json();
+          if (uploadRes.ok && uploadJson?.success && typeof uploadJson?.data?.url === "string") {
+            photo = uploadJson.data.url;
+          }
+        } catch (imgError) {
+          console.warn("Could not upload alumni photo to ImgBB:", imgError);
+        }
+      }
+
+      const doc = {
+        _id: randomUUID() as any,
+        name,
+        phone,
+        whatsapp: whatsapp || phone,
+        email,
+        batch,
+        section,
+        profession,
+        address,
+        photo,
+        createdAt: new Date(),
+      };
+
+      await alumniRegistrations.insertOne(doc);
+      return jsonResponse(
+        {
+          ok: true,
+          message: "আপনার তথ্য সফলভাবে সংরক্ষিত হয়েছে। আলোকদিয়া উচ্চ বিদ্যালয়ের প্রাক্তন পরিবারে স্বাগতম!",
+          id: doc._id,
+        },
+        201,
+      );
+    }
+
+    // Alumni Registrations list
+    if (url.pathname === "/api/alumni/registrations" && request.method === "GET") {
+      const auth = await getSession(request);
+      if (!auth) return jsonResponse({ error: "Please sign in to continue." }, 401);
+
+      const batchFilter = url.searchParams.get("batch")?.trim();
+      const sectionFilter = url.searchParams.get("section")?.trim();
+      const filter: Record<string, any> = {};
+      if (batchFilter && batchFilter !== "all") {
+        filter.batch = batchFilter;
+      }
+      if (sectionFilter && sectionFilter !== "all") {
+        filter.section = sectionFilter;
+      }
+
+      const rawItems = await alumniRegistrations.find(filter).sort({ createdAt: -1 }).toArray();
+      const items = rawItems.map((item) => ({
+        id: item._id,
+        name: item.name,
+        phone: item.phone,
+        whatsapp: item.whatsapp || item.phone,
+        email: item.email || "",
+        batch: item.batch,
+        section: item.section || "",
+        profession: item.profession || "",
+        address: item.address || "",
+        photo: item.photo || "",
+        createdAt: item.createdAt,
+      }));
+
+      return jsonResponse({ ok: true, items });
+    }
+
+    // Delete Alumni Registration
+    const parts = url.pathname.split("/").filter(Boolean);
+    if (
+      parts[0] === "api" &&
+      parts[1] === "alumni" &&
+      parts[2] === "registrations" &&
+      parts.length === 4 &&
+      request.method === "DELETE"
+    ) {
+      const auth = await getSession(request);
+      if (!auth) return jsonResponse({ error: "Please sign in to continue." }, 401);
+      const targetId = parts[3];
+      await alumniRegistrations.deleteOne({ _id: targetId as any });
+      return jsonResponse({ ok: true, message: "নিবন্ধন তথ্য মুছে ফেলা হয়েছে।" });
+    }
+
+    // Seed defaults
+    if (url.pathname === "/api/admin/seed-defaults" && request.method === "POST") {
+      const auth = await getSession(request);
+      if (!auth || auth.user.role !== "superadmin") {
+        return jsonResponse({ error: "Super Admin access is required." }, 403);
+      }
+
+      const body: any = await request.json();
+      if (!body.collections || !body.school) {
+        return jsonResponse({ error: "Default collections and school settings are required." }, 400);
+      }
+
+      const entries = Object.entries(body.collections);
+      for (const [key, items] of entries) {
+        await data.updateOne(
+          { _id: key as any },
+          { $setOnInsert: { _id: key as any, items, updatedAt: new Date() } },
+          { upsert: true },
+        );
+      }
+      await data.updateOne(
+        { _id: "school" as any },
+        { $setOnInsert: { _id: "school" as any, data: body.school, updatedAt: new Date() } },
+        { upsert: true },
+      );
+      return jsonResponse({ ok: true });
+    }
+
+    // Collections
+    if (parts[0] === "api" && parts[1] === "collections" && parts.length === 3) {
+      const collection = parts[2];
+      if (!collectionKeys.has(collection)) {
+        return jsonResponse({ error: "Unknown collection" }, 404);
+      }
+
+      if (request.method === "GET") {
+        const record = await data.findOne({ _id: collection as any });
+        return jsonResponse({ items: record?.items ?? null });
+      }
+
+      if (request.method === "PUT") {
+        const auth = await getSession(request);
+        if (!auth) return jsonResponse({ error: "Please sign in to continue." }, 401);
+        const body: any = await request.json();
+        if (!isValidItems(body)) {
+          return jsonResponse({ error: "Expected items with unique integer ids" }, 400);
+        }
+        await data.replaceOne(
+          { _id: collection as any },
+          { _id: collection as any, items: body, updatedAt: new Date() },
+          { upsert: true },
+        );
+        return jsonResponse({ ok: true });
+      }
+
+      if (request.method === "DELETE") {
+        const auth = await getSession(request);
+        if (!auth) return jsonResponse({ error: "Please sign in to continue." }, 401);
+        await data.deleteOne({ _id: collection as any });
+        return jsonResponse({ ok: true });
+      }
+    }
+
+    // School settings
+    if (url.pathname === "/api/school") {
+      if (request.method === "GET") {
+        const record = await data.findOne({ _id: "school" as any });
+        return jsonResponse({ school: record?.data ?? null });
+      }
+
+      if (request.method === "PUT") {
+        const auth = await getSession(request);
+        if (!auth) return jsonResponse({ error: "Please sign in to continue." }, 401);
+        const body: any = await request.json();
+        if (!body || typeof body !== "object" || Array.isArray(body)) {
+          return jsonResponse({ error: "Expected a school settings object" }, 400);
+        }
+        await data.replaceOne(
+          { _id: "school" as any },
+          { _id: "school" as any, data: body, updatedAt: new Date() },
+          { upsert: true },
+        );
+        return jsonResponse({ ok: true });
+      }
+    }
+
+    return jsonResponse({ error: "Endpoint not found" }, 404);
+  } catch (error: any) {
+    console.error("API handler error:", error);
+    return jsonResponse(
+      { error: error instanceof Error ? error.message : "Internal API error" },
+      500,
+    );
+  }
+}
