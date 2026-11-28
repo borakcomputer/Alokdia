@@ -392,34 +392,5 @@ export function useLanguage() {
 }
 
 export function ThemeToggle() {
-  const [darkMode, setDarkMode] = useState(false);
-  const initialized = useRef(false);
-  const { t } = useLanguage();
-
-  useEffect(() => {
-    setDarkMode(window.localStorage.getItem("school-theme") === "dark");
-  }, []);
-
-  useEffect(() => {
-    if (!initialized.current) {
-      initialized.current = true;
-      return;
-    }
-
-    document.documentElement.classList.toggle("dark", darkMode);
-    document.documentElement.style.colorScheme = darkMode ? "dark" : "light";
-    window.localStorage.setItem("school-theme", darkMode ? "dark" : "light");
-  }, [darkMode]);
-
-  return (
-    <button
-      type="button"
-      aria-pressed={darkMode}
-      aria-label={darkMode ? t("দিনের মোড") : t("রাতের মোড")}
-      onClick={() => setDarkMode((current) => !current)}
-      className="rounded-full border border-current/30 px-3 py-1 text-xs font-semibold transition-colors hover:bg-white/10"
-    >
-      {darkMode ? `☀ ${t("দিনের মোড")}` : `☾ ${t("রাতের মোড")}`}
-    </button>
-  );
+  return null;
 }

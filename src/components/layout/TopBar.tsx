@@ -1,23 +1,23 @@
 // একদম উপরের গাঢ় বার: ফোন, ইমেইল, স্থাপিত সাল, EIIN
 import { Phone, Mail, Landmark, IdCard } from "lucide-react";
 import { SCHOOL } from "@/data/site";
-import { ThemeToggle, useLanguage } from "@/lib/language";
+import { useLanguage } from "@/lib/language";
 
 export function TopBar() {
   const { language, setLanguage, t } = useLanguage();
 
   return (
-    <div className="site-topbar bg-topbar text-sm text-topbar-foreground">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2">
-        <div className="flex flex-wrap gap-4">
-          <a href={`tel:${SCHOOL.phone}`} className="flex items-center gap-1.5">
-            <Phone className="h-3.5 w-3.5 text-accent" /> {t(SCHOOL.phoneDisplay)}
+    <div className="site-topbar bg-topbar text-xs sm:text-sm text-topbar-foreground">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-1.5 sm:px-4 sm:py-2">
+        <div className="flex items-center gap-3 sm:gap-4 truncate">
+          <a href={`tel:${SCHOOL.phone}`} className="flex items-center gap-1.5 font-medium shrink-0 hover:text-accent transition-colors">
+            <Phone className="h-3.5 w-3.5 text-accent shrink-0" /> {t(SCHOOL.phoneDisplay)}
           </a>
-          <span className="flex items-center gap-1.5">
-            <Mail className="h-3.5 w-3.5 text-accent" /> {SCHOOL.email}
-          </span>
+          <a href={`mailto:${SCHOOL.email}`} className="hidden sm:flex items-center gap-1.5 truncate text-muted-foreground hover:text-white transition-colors">
+            <Mail className="h-3.5 w-3.5 text-accent shrink-0" /> {SCHOOL.email}
+          </a>
         </div>
-        <div className="hidden gap-4 sm:flex">
+        <div className="hidden lg:flex gap-4">
           <span className="flex items-center gap-1.5">
             <Landmark className="h-3.5 w-3.5 text-accent" /> {t("স্থাপিত:")} {t(SCHOOL.established)}
           </span>
@@ -25,7 +25,7 @@ export function TopBar() {
             <IdCard className="h-3.5 w-3.5 text-accent" /> {t("ইআইআইএন:")} {t(SCHOOL.eiin)}
           </span>
         </div>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="shrink-0 flex items-center gap-2">
           <div
             className="flex items-center rounded-full border border-current/30 p-0.5"
             aria-label={t("নির্বাচন করুন")}
@@ -34,7 +34,7 @@ export function TopBar() {
               type="button"
               onClick={() => setLanguage("bn")}
               aria-pressed={language === "bn"}
-              className={`rounded-full px-2.5 py-1 text-xs font-semibold ${language === "bn" ? "bg-accent text-accent-foreground" : ""}`}
+              className={`rounded-full px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-semibold ${language === "bn" ? "bg-accent text-accent-foreground" : ""}`}
             >
               {t("বাংলা")}
             </button>
@@ -42,12 +42,11 @@ export function TopBar() {
               type="button"
               onClick={() => setLanguage("en")}
               aria-pressed={language === "en"}
-              className={`rounded-full px-2.5 py-1 text-xs font-semibold ${language === "en" ? "bg-accent text-accent-foreground" : ""}`}
+              className={`rounded-full px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-semibold ${language === "en" ? "bg-accent text-accent-foreground" : ""}`}
             >
               {t("ইংরেজি")}
             </button>
           </div>
-          <ThemeToggle />
         </div>
       </div>
     </div>

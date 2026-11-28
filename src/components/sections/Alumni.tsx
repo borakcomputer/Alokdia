@@ -1,12 +1,15 @@
 // প্রাক্তন শিক্ষার্থী — পাশে স্ক্রল করা কার্ড
-import { useMemo } from "react";
-import { User } from "lucide-react";
+import { useMemo, useState } from "react";
+import { User, GraduationCap, ArrowRight } from "lucide-react";
 import { SectionTitle } from "@/components/shared/SectionTitle";
 import type { Alumnus } from "@/data/types";
 import { useLanguage } from "@/lib/language";
+import { Button } from "@/components/ui/button";
+import { AlumniRegistrationModal } from "@/components/sections/AlumniRegistrationModal";
 
 export function Alumni({ alumni }: { alumni: Alumnus[] }) {
   const { localized } = useLanguage();
+  const [modalOpen, setModalOpen] = useState(false);
 
   const displayList = useMemo(() => {
     if (!alumni.length) return [];
@@ -18,9 +21,16 @@ export function Alumni({ alumni }: { alumni: Alumnus[] }) {
   }, [alumni]);
 
   return (
-    <section className="overflow-hidden bg-card py-14">
-      <div className="mx-auto max-w-7xl px-4">
+    <section id="alumni" className="overflow-hidden bg-card py-14">
+      <div className="mx-auto max-w-7xl px-4 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <SectionTitle kicker="গর্বিত প্রাক্তন শিক্ষার্থী" title="আলোকদিয়ার তারকারা" />
+        <Button
+          onClick={() => setModalOpen(true)}
+          className="gap-2 rounded-xl px-5 py-2.5 font-semibold shadow-sm hover:shadow-md transition-all self-start sm:self-auto"
+        >
+          <GraduationCap className="h-5 w-5" />
+          {localized("প্রাক্তন শিক্ষার্থী নিবন্ধন", "Alumni Registration")}
+        </Button>
       </div>
 
       <div className="relative mt-8 w-full overflow-hidden">
@@ -58,6 +68,38 @@ export function Alumni({ alumni }: { alumni: Alumnus[] }) {
           ))}
         </div>
       </div>
+
+      {/* Call to action invitation banner */}
+      <div className="mx-auto max-w-7xl px-4 mt-8">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-4 rounded-2xl border border-primary/20 bg-primary/5 p-6 md:p-7">
+          <div className="flex items-center gap-4 text-center md:text-left">
+            <div className="hidden sm:flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
+              <GraduationCap className="h-7 w-7" />
+            </div>
+            <div>
+              <h4 className="text-lg font-bold text-foreground">
+                {localized("আপনিও কি আলোকদিয়ার প্রাক্তন শিক্ষার্থী?", "Are you an alumnus of Alokdia?")}
+              </h4>
+              <p className="text-sm text-muted-foreground mt-0.5">
+                {localized(
+                  "আমাদের ডাটাবেসে আপনার বর্তমান তথ্য যুক্ত করে সাবেক সহপাঠীদের সাথে সংযুক্ত থাকুন।",
+                  "Register your details to stay connected with your batchmates and school.",
+                )}
+              </p>
+            </div>
+          </div>
+          <Button
+            onClick={() => setModalOpen(true)}
+            variant="outline"
+            className="shrink-0 gap-2 rounded-xl border-primary bg-background text-primary hover:bg-primary hover:text-primary-foreground font-semibold"
+          >
+            {localized("নিবন্ধন ফরম পূরণ করুন", "Fill Registration Form")}
+            <ArrowRight className="h-4 w-4" />
+          </Button>
+        </div>
+      </div>
+
+      <AlumniRegistrationModal open={modalOpen} onOpenChange={setModalOpen} />
     </section>
   );
 }

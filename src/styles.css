@@ -68,32 +68,33 @@
 
 :root {
   --radius: 0.75rem;
-  --background: oklch(0.985 0.004 150);
-  --foreground: oklch(0.22 0.03 160);
+  --background: oklch(0.99 0.003 160);
+  --foreground: oklch(0.18 0.03 160);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.03 160);
+  --card-foreground: oklch(0.18 0.03 160);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.03 160);
-  --primary: oklch(0.45 0.13 155);
+  --popover-foreground: oklch(0.18 0.03 160);
+  --primary: oklch(0.38 0.15 158);
   --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.55 0.21 27);
+  --secondary: oklch(0.53 0.22 28);
   --secondary-foreground: oklch(0.99 0 0);
-  --muted: oklch(0.955 0.01 150);
-  --muted-foreground: oklch(0.5 0.02 160);
-  --accent: oklch(0.82 0.16 85);
-  --accent-foreground: oklch(0.25 0.04 70);
+  --muted: oklch(0.96 0.008 160);
+  --muted-foreground: oklch(0.46 0.02 160);
+  --accent: oklch(0.80 0.18 80);
+  --accent-foreground: oklch(0.20 0.05 75);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.91 0.012 150);
-  --input: oklch(0.91 0.012 150);
-  --ring: oklch(0.45 0.13 155);
-  --topbar: oklch(0.24 0.05 160);
-  --topbar-foreground: oklch(0.92 0.02 150);
-  --navbar: oklch(0.43 0.09 250);
+  --border: oklch(0.91 0.012 160);
+  --input: oklch(0.91 0.012 160);
+  --ring: oklch(0.38 0.15 158);
+  --topbar: oklch(0.18 0.05 160);
+  --topbar-foreground: oklch(0.94 0.015 150);
+  --navbar: oklch(0.32 0.13 162);
   --info: oklch(0.5 0.15 245);
-  --gradient-header: linear-gradient(110deg, oklch(1 0 0), oklch(0.97 0.03 90));
+  --gradient-header: linear-gradient(110deg, oklch(1 0 0), oklch(0.975 0.02 85));
   --gradient-rule: linear-gradient(90deg, var(--secondary), var(--accent), var(--primary));
-  --shadow-card: 0 10px 30px -14px color-mix(in oklab, var(--primary) 35%, transparent);
+  --shadow-card: 0 4px 20px -4px color-mix(in oklab, var(--primary) 18%, transparent), 0 2px 6px -1px rgb(0 0 0 / 4%);
+  --shadow-lift: 0 16px 36px -8px color-mix(in oklab, var(--primary) 28%, transparent), 0 4px 12px -2px rgb(0 0 0 / 6%);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -109,121 +110,66 @@
   --sidebar-ring: oklch(0.704 0.04 256.788);
 }
 
-.dark {
-  color-scheme: dark;
-  --background: oklch(0.17 0.035 255);
-  --foreground: oklch(0.94 0.015 250);
-  --card: oklch(0.22 0.04 255);
-  --card-foreground: oklch(0.94 0.015 250);
-  --popover: oklch(0.24 0.04 255);
-  --popover-foreground: oklch(0.94 0.015 250);
-  --primary: oklch(0.72 0.14 245);
-  --primary-foreground: oklch(0.18 0.04 255);
-  --secondary: oklch(0.77 0.13 82);
-  --secondary-foreground: oklch(0.2 0.04 75);
-  --muted: oklch(0.27 0.04 255);
-  --muted-foreground: oklch(0.76 0.025 250);
-  --accent: oklch(0.78 0.13 82);
-  --accent-foreground: oklch(0.2 0.04 75);
-  --destructive: oklch(0.72 0.17 25);
-  --destructive-foreground: oklch(0.98 0.01 25);
-  --border: oklch(0.48 0.04 255 / 55%);
-  --input: oklch(0.4 0.04 255 / 75%);
-  --ring: oklch(0.72 0.14 245);
-  --topbar: oklch(0.12 0.035 255);
-  --topbar-foreground: oklch(0.94 0.015 250);
-  --navbar: oklch(0.24 0.07 255);
-  --info: oklch(0.72 0.13 240);
-  --gradient-header: linear-gradient(110deg, oklch(0.22 0.04 255), oklch(0.27 0.06 275));
-  --gradient-rule: linear-gradient(90deg, var(--secondary), var(--accent), var(--primary));
-  --shadow-card: 0 14px 36px -18px oklch(0.04 0.025 255 / 85%);
-  --chart-1: oklch(0.72 0.14 245);
-  --chart-2: oklch(0.72 0.14 165);
-  --chart-3: oklch(0.78 0.13 82);
-  --chart-4: oklch(0.7 0.16 310);
-  --chart-5: oklch(0.72 0.17 25);
-  --sidebar: oklch(0.15 0.035 255);
-  --sidebar-foreground: oklch(0.94 0.015 250);
-  --sidebar-primary: oklch(0.72 0.14 245);
-  --sidebar-primary-foreground: oklch(0.18 0.04 255);
-  --sidebar-accent: oklch(0.27 0.04 255);
-  --sidebar-accent-foreground: oklch(0.94 0.015 250);
-  --sidebar-border: oklch(0.48 0.04 255 / 55%);
-  --sidebar-ring: oklch(0.72 0.14 245);
+/* Modern animations & micro-interactions */
+@keyframes float-gentle {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
 }
 
-.dark body {
-  background-color: var(--background);
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--secondary) 55%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 8px transparent;
+  }
 }
 
-.dark .dashboard-surface {
-  background-image: radial-gradient(color-mix(in oklab, var(--color-primary) 12%, transparent) 1px, transparent 1px);
+@keyframes shimmer-sweep {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
 }
 
-.dark .dashboard-panel {
-  box-shadow: 0 12px 30px -22px oklch(0.04 0.025 255 / 90%);
+@utility animate-float {
+  animation: float-gentle 3.5s ease-in-out infinite;
 }
 
-.dark .admin-login-page {
-  background: oklch(0.15 0.045 255);
-  color: oklch(0.93 0.02 250);
+@utility animate-pulse-glow {
+  animation: pulse-glow 2.4s ease-in-out infinite;
 }
 
-.dark .admin-login-card {
-  background: oklch(0.22 0.04 255);
-  color: oklch(0.93 0.02 250);
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
 }
 
-.dark .admin-login-card h1,
-.dark .admin-login-card label,
-.dark .admin-login-card .admin-login-copy {
-  color: oklch(0.9 0.04 245);
+.btn-shimmer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 25%,
+    rgba(255, 255, 255, 0.25) 50%,
+    transparent 75%
+  );
+  transform: translateX(-110%);
+  transition: transform 0.75s ease-in-out;
 }
 
-.dark .admin-login-card label {
-  border-color: oklch(0.47 0.05 250);
-  background: oklch(0.18 0.035 255);
-}
-
-.dark .admin-login-card input {
-  color: oklch(0.95 0.015 250);
-}
-
-.dark .admin-login-card input::placeholder {
-  color: oklch(0.68 0.03 250);
-}
-
-.dark .admin-login-card button:not([type="submit"]),
-.dark .admin-login-card a {
-  color: oklch(0.82 0.09 245);
-}
-
-.dark .admin-login-card button:not([type="submit"]):hover,
-.dark .admin-login-card a:hover {
-  color: oklch(0.92 0.06 240);
-}
-
-.dark .admin-login-card .admin-login-back {
-  color: oklch(0.84 0.08 245);
-}
-
-.dark .admin-login-card .admin-login-notice {
-  background: oklch(0.32 0.08 155 / 55%);
-  color: oklch(0.88 0.12 155);
-}
-
-.dark .admin-login-card .admin-login-error {
-  background: oklch(0.34 0.1 25 / 55%);
-  color: oklch(0.9 0.1 25);
-}
-
-.dark .admin-login-back {
-  border-color: oklch(0.62 0.1 245);
-  color: oklch(0.84 0.08 245);
-}
-
-.dark .admin-login-back:hover {
-  background: oklch(0.3 0.06 255);
+.btn-shimmer:hover::after {
+  transform: translateX(110%);
 }
 
 @layer base {

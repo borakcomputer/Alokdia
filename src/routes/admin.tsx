@@ -29,6 +29,7 @@ import {
   Upload,
   UserRound,
   Users,
+  GraduationCap,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -41,6 +42,7 @@ import {
   type AdminUser,
 } from "@/components/admin/AdminLogin";
 import { SuperAdminPanel } from "@/components/admin/SuperAdminPanel";
+import { AdminAlumniRegistrations } from "@/components/admin/AdminAlumniRegistrations";
 import {
   DEFAULT_SCHOOL,
   exportAll,
@@ -366,7 +368,7 @@ const SECTIONS: Section[] = [
 
 // ---------------------------------------------------------------- Page
 
-type TabKey = CollectionKey | "school" | "settings" | "accounts";
+type TabKey = CollectionKey | "school" | "settings" | "accounts" | "alumni_registrations";
 
 function AdminPage() {
   const [ready, setReady] = useState(false);
@@ -435,6 +437,12 @@ function AdminPage() {
               <s.icon className="h-4 w-4" /> {s.label}
             </TabButton>
           ))}
+          <TabButton
+            active={tab === "alumni_registrations"}
+            onClick={() => setTab("alumni_registrations")}
+          >
+            <GraduationCap className="h-4 w-4" /> প্রাক্তন শিক্ষার্থী নিবন্ধন
+          </TabButton>
           <TabButton active={tab === "school"} onClick={() => setTab("school")}>
             <School className="h-4 w-4" /> School Information
           </TabButton>
@@ -451,6 +459,8 @@ function AdminPage() {
         <main className="min-w-0">
           {section ? (
             <CollectionManager key={section.key} section={section} />
+          ) : tab === "alumni_registrations" ? (
+            <AdminAlumniRegistrations />
           ) : tab === "school" ? (
             <SchoolPanel />
           ) : tab === "accounts" && user.role === "superadmin" ? (

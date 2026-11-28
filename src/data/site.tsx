@@ -89,6 +89,7 @@ export const LINK_STRIP = [
   { label: "ভর্তি তথ্য", href: "/admission" },
   { label: "পরীক্ষার ফলাফল", href: "/results" },
   { label: "ক্লাস রুটিন", href: "/class-routine" },
+  { label: "প্রাক্তন শিক্ষার্থী", href: "/#alumni" },
   { label: "ফেসবুক গ্রুপ", href: FACEBOOK_URL },
 ];
 
@@ -96,6 +97,7 @@ export const LINK_STRIP = [
 export const FOOTER_LINKS = [
   { label: "হোম", href: "/#top" },
   { label: "আমাদের সম্পর্কে", href: "/about-us" },
+  { label: "প্রাক্তন শিক্ষার্থী", href: "/#alumni" },
   { label: "ভর্তি", href: "/admission" },
   { label: "নোটিশ", href: "/notices" },
   { label: "সংবাদ ও অনুষ্ঠান", href: "/news-events" },

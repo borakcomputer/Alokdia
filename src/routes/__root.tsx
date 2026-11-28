@@ -150,9 +150,11 @@ function RootComponent() {
   useScrollReveal();
 
   useEffect(() => {
-    const darkMode = window.localStorage.getItem("school-theme") === "dark";
-    document.documentElement.classList.toggle("dark", darkMode);
-    document.documentElement.style.colorScheme = darkMode ? "dark" : "light";
+    document.documentElement.classList.remove("dark");
+    document.documentElement.style.colorScheme = "light";
+    try {
+      window.localStorage.removeItem("school-theme");
+    } catch {}
   }, []);
 
   return (
