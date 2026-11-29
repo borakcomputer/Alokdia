@@ -201,10 +201,13 @@ export async function initDb(): Promise<void> {
 
   dbPromise = (async () => {
     try {
-      const mongoUri = process.env.MONGODB_URI || DEFAULT_MONGO_URI;
+      let mongoUri = process.env.MONGODB_URI || DEFAULT_MONGO_URI;
+      if (mongoUri.includes("ehnxldo.mongodb.net") || !mongoUri.includes("wglrehg.mongodb.net")) {
+        mongoUri = DEFAULT_MONGO_URI;
+      }
       client = new MongoClient(mongoUri, { serverSelectionTimeoutMS: 10000 });
       await client.connect();
-      const database: Db = client.db(process.env.MONGODB_DB || DEFAULT_MONGO_DB);
+      const database: Db = client.db(DEFAULT_MONGO_DB);
       data = database.collection("alokdia_data");
       users = database.collection("admin_users");
       sessions = database.collection("admin_sessions");
