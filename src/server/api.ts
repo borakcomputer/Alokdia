@@ -247,7 +247,16 @@ export async function handleApiRequest(request: Request): Promise<Response | nul
 
     // Health check
     if (url.pathname === "/api" || url.pathname === "/api/health") {
-      return jsonResponse({ ok: true, message: "Alokdia Full-Stack API is running" });
+      const count = await alumniRegistrations.countDocuments();
+      const mongoUri = process.env.MONGODB_URI || DEFAULT_MONGO_URI;
+      const hostMatch = mongoUri.match(/@([^/?]+)/);
+      return jsonResponse({
+        ok: true,
+        message: "Alokdia Full-Stack API is running",
+        db: alumniRegistrations.dbName,
+        clusterHost: hostMatch ? hostMatch[1] : "unknown",
+        totalAlumniRegistrations: count,
+      });
     }
 
     // Current Session
