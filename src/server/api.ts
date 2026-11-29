@@ -321,6 +321,99 @@ export async function handleApiRequest(request: Request): Promise<Response | nul
       });
     }
 
+    // Admin Register (Requested account, awaiting Super Admin approval)
+    if (url.pathname === "/api/auth/register" && request.method === "POST") {
+      let body: any = {};
+      try {
+        body = await request.json();
+      } catch {
+        return jsonResponse({ error: "Invalid JSON body." }, 400);
+      }
+
+      const username = typeof body.username === "string" ? body.username.trim() : "";
+      if (!validUsername(username) || !validPassword(body.password)) {
+        return jsonResponse(
+          {
+            error:
+              "Username must be 3-32 letters/numbers/._- and password must be at least 8 characters.",
+          },
+          400,
+        );
+      }
+
+      const usernameNormalized = username.toLowerCase();
+      if (await users.findOne({ usernameNormalized })) {
+        return jsonResponse({ error: "That username is already in use." }, 409);
+      }
+
+      try {
+        const { salt, passwordHash } = await createPasswordHash(body.password);
+        await users.insertOne({
+          _id: randomUUID() as any,
+          username,
+          usernameNormalized,
+          passwordSalt: salt,
+          passwordHash,
+          role: "admin",
+          status: "pending",
+          createdAt: new Date(),
+        });
+      } catch (error: any) {
+        if (error?.code === 11000) {
+          return jsonResponse({ error: "That username is already in use." }, 409);
+        }
+        throw error;
+      }
+
+      return jsonResponse(
+        { message: "Registration received. Wait for Super Admin approval." },
+        201,
+      );
+    }
+
+    // Forgot Password
+    if (url.pathname === "/api/auth/forgot-password" && request.method === "POST") {
+      return jsonResponse({
+        message: "If email recovery is configured, a reset link will be sent to the Super Admin email.",
+      });
+    }
+
+    // Reset Password
+    if (url.pathname === "/api/auth/reset-password" && request.method === "POST") {
+      const body: any = await request.json();
+      if (typeof body.token !== "string" || !validPassword(body.password)) {
+        return jsonResponse(
+          { error: "A valid reset link and a password of at least 8 characters are required." },
+          400,
+        );
+      }
+      const reset = await passwordResets.findOneAndDelete({
+        _id: hashToken(body.token) as any,
+        expiresAt: { $gt: new Date() },
+      });
+      if (!reset) {
+        return jsonResponse({ error: "This password reset link is invalid or has expired." }, 400);
+      }
+      const user = await users.findOne({
+        _id: reset.userId,
+        role: "superadmin",
+        status: "active",
+      });
+      if (!user) {
+        return jsonResponse({ error: "This password reset link is invalid or has expired." }, 400);
+      }
+      const { salt, passwordHash } = await createPasswordHash(body.password);
+      await users.updateOne(
+        { _id: user._id, role: "superadmin", status: "active" },
+        { $set: { passwordSalt: salt, passwordHash, updatedAt: new Date() } },
+      );
+      await passwordResets.deleteMany({ userId: user._id });
+      await sessions.deleteMany({ userId: user._id });
+      return jsonResponse({
+        message: "Super Admin password has been reset. Sign in with the new password.",
+      });
+    }
+
     // Change Username
     if (url.pathname === "/api/auth/change-username" && request.method === "POST") {
       const auth = await getSession(request);
@@ -373,6 +466,39 @@ export async function handleApiRequest(request: Request): Promise<Response | nul
       );
       await sessions.deleteMany({ userId: auth.user._id, _id: { $ne: auth.session._id } });
       return jsonResponse({ ok: true });
+    }
+
+    // Image Upload (ImgBB)
+    if (url.pathname === "/api/upload" && request.method === "POST") {
+      const auth = await getSession(request);
+      if (!auth) return jsonResponse({ error: "Please sign in to continue." }, 401);
+
+      const body: any = await request.json();
+      if (
+        typeof body.image !== "string" ||
+        body.image.length > 8 * 1024 * 1024 ||
+        !/^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=\s]+$/.test(body.image)
+      ) {
+        return jsonResponse(
+          { error: "The image must be a JPEG, JPG, PNG, or WebP smaller than 6 MB." },
+          400,
+        );
+      }
+      const apiKey = process.env.IMGBB_API_KEY || "38e192da06ac6b9d648e5ae307b24d48";
+      const form = new FormData();
+      form.set("image", body.image.slice(body.image.indexOf(",") + 1));
+      const uploadResponse = await fetch(
+        `https://api.imgbb.com/1/upload?key=${encodeURIComponent(apiKey)}`,
+        { method: "POST", body: form },
+      );
+      const uploadResult: any = await uploadResponse.json();
+      if (!uploadResponse.ok || !uploadResult.success || typeof uploadResult.data?.url !== "string") {
+        return jsonResponse(
+          { error: uploadResult.error?.message ?? `ImgBB upload failed (${uploadResponse.status}).` },
+          502,
+        );
+      }
+      return jsonResponse({ url: uploadResult.data.url });
     }
 
     // Alumni Registration
@@ -494,32 +620,70 @@ export async function handleApiRequest(request: Request): Promise<Response | nul
       return jsonResponse({ ok: true, message: "নিবন্ধন তথ্য মুছে ফেলা হয়েছে।" });
     }
 
-    // Seed defaults
-    if (url.pathname === "/api/admin/seed-defaults" && request.method === "POST") {
+    // Admin operations (Super Admin only)
+    if (url.pathname.startsWith("/api/admin/")) {
       const auth = await getSession(request);
       if (!auth || auth.user.role !== "superadmin") {
         return jsonResponse({ error: "Super Admin access is required." }, 403);
       }
 
-      const body: any = await request.json();
-      if (!body.collections || !body.school) {
-        return jsonResponse({ error: "Default collections and school settings are required." }, 400);
-      }
+      // Seed defaults
+      if (url.pathname === "/api/admin/seed-defaults" && request.method === "POST") {
+        const body: any = await request.json();
+        if (!body.collections || !body.school) {
+          return jsonResponse({ error: "Default collections and school settings are required." }, 400);
+        }
 
-      const entries = Object.entries(body.collections);
-      for (const [key, items] of entries) {
+        const entries = Object.entries(body.collections);
+        for (const [key, items] of entries) {
+          await data.updateOne(
+            { _id: key as any },
+            { $setOnInsert: { _id: key as any, items, updatedAt: new Date() } },
+            { upsert: true },
+          );
+        }
         await data.updateOne(
-          { _id: key as any },
-          { $setOnInsert: { _id: key as any, items, updatedAt: new Date() } },
+          { _id: "school" as any },
+          { $setOnInsert: { _id: "school" as any, data: body.school, updatedAt: new Date() } },
           { upsert: true },
         );
+        return jsonResponse({ ok: true });
       }
-      await data.updateOne(
-        { _id: "school" as any },
-        { $setOnInsert: { _id: "school" as any, data: body.school, updatedAt: new Date() } },
-        { upsert: true },
-      );
-      return jsonResponse({ ok: true });
+
+      // Admin Users list
+      if (url.pathname === "/api/admin/users" && request.method === "GET") {
+        const accountList = await users
+          .find({}, { projection: { username: 1, role: 1, status: 1, createdAt: 1 } })
+          .sort({ createdAt: 1 })
+          .toArray();
+        return jsonResponse({ users: accountList.map(publicUser) });
+      }
+
+      // Approve Admin User
+      const approvalMatch = url.pathname.match(/^\/api\/admin\/users\/([0-9a-f-]+)\/approve$/i);
+      if (approvalMatch && request.method === "POST") {
+        const result = await users.updateOne(
+          { _id: approvalMatch[1] as any, role: "admin", status: "pending" },
+          { $set: { status: "active", approvedBy: auth.user._id, approvedAt: new Date() } },
+        );
+        if (result.matchedCount === 0) {
+          return jsonResponse({ error: "Pending account not found." }, 404);
+        }
+        return jsonResponse({ ok: true });
+      }
+
+      // Delete Admin User
+      const deleteMatch = url.pathname.match(/^\/api\/admin\/users\/([0-9a-f-]+)$/i);
+      if (deleteMatch && request.method === "DELETE") {
+        const result = await users.deleteOne({ _id: deleteMatch[1] as any, role: "admin" });
+        if (result.deletedCount === 0) {
+          return jsonResponse({ error: "Admin account not found." }, 404);
+        }
+        await sessions.deleteMany({ userId: deleteMatch[1] });
+        return jsonResponse({ ok: true });
+      }
+
+      return jsonResponse({ error: "Endpoint not found" }, 404);
     }
 
     // Collections
