@@ -7,7 +7,7 @@ import {
 } from "node:crypto";
 import { promisify } from "node:util";
 import dns from "node:dns";
-import { MongoClient, Collection, Db } from "mongodb";
+import { MongoClient, Collection, Db, ObjectId } from "mongodb";
 
 try {
   dns.setServers(["8.8.8.8", "1.1.1.1", "8.8.4.4"]);
@@ -627,8 +627,14 @@ export async function handleApiRequest(request: Request): Promise<Response | nul
     ) {
       const auth = await getSession(request);
       if (!auth) return jsonResponse({ error: "Please sign in to continue." }, 401);
-      const targetId = parts[3];
-      await alumniRegistrations.deleteOne({ _id: targetId as any });
+      const targetId = decodeURIComponent(parts[3]);
+      const orConditions: any[] = [{ _id: targetId as any }, { id: targetId as any }];
+      if (ObjectId.isValid(targetId)) {
+        try {
+          orConditions.push({ _id: new ObjectId(targetId) });
+        } catch {}
+      }
+      await alumniRegistrations.deleteOne({ $or: orConditions });
       return jsonResponse({ ok: true, message: "নিবন্ধন তথ্য মুছে ফেলা হয়েছে।" });
     }
 
