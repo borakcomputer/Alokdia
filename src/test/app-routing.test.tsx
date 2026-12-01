@@ -48,6 +48,13 @@ describe("App routing", () => {
       "/library",
       "/science-lab",
       "/sports",
+      "/downloads",
+      "/portal",
+      "/faq",
+      "/privacy-policy",
+      "/terms",
+      "/sitemap",
+      "/admin",
     ];
 
     for (const path of informationPages) {
@@ -55,5 +62,6 @@ describe("App routing", () => {
     }
     expect(router.matchRoutes("/notices/1").at(-1)?.routeId).toBe("/notices/$id");
     expect(router.matchRoutes("/news-events/1").at(-1)?.routeId).toBe("/news-events/$id");
+    expect(router.matchRoutes("/teachers/T-001").at(-1)?.routeId).toBe("/teachers/$id");
   });
 });

@@ -8,6 +8,12 @@ import {
 import { promisify } from "node:util";
 import dns from "node:dns";
 import { MongoClient, Collection, Db, ObjectId } from "mongodb";
+import {
+  ensureSmsIndexes,
+  handleSmsRequest,
+  publicExtendedUser,
+  type AuthUserRecord,
+} from "./sms";
 
 try {
   dns.setServers(["8.8.8.8", "1.1.1.1", "8.8.4.4"]);
@@ -16,6 +22,7 @@ try {
 const scrypt = promisify(scryptCallback);
 
 let client: MongoClient | null = null;
+let databaseRef: Db;
 let data: Collection;
 let users: Collection;
 let sessions: Collection;
@@ -38,13 +45,10 @@ const collectionKeys = new Set([
   "achievements",
   "quick",
   "results",
+  "videos",
+  "downloads",
+  "syllabus",
 ]);
-
-const DEFAULT_MONGO_URI =
-  "mongodb+srv://alokdia:0nFyLBo6Ts86EZ5O@mahedi.wglrehg.mongodb.net/";
-const DEFAULT_MONGO_DB = "alokdia_school";
-const DEFAULT_ADMIN_USER = "alokdia";
-const DEFAULT_ADMIN_PASS = "alokdia1995";
 
 function hashToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
@@ -115,12 +119,7 @@ function allowRateLimitedAttempt(
 }
 
 function publicUser(user: any) {
-  return {
-    id: user._id,
-    username: user.username,
-    role: user.role,
-    status: user.status,
-  };
+  return publicExtendedUser(user as AuthUserRecord);
 }
 
 async function getSession(request: Request) {
@@ -161,8 +160,11 @@ function isValidItems(value: unknown): boolean {
 }
 
 async function ensureSuperAdmin(): Promise<void> {
-  const superAdminUsername = (process.env.SUPER_ADMIN_USERNAME || DEFAULT_ADMIN_USER).trim();
-  const superAdminPassword = process.env.SUPER_ADMIN_PASSWORD || DEFAULT_ADMIN_PASS;
+  const superAdminUsername = (process.env.SUPER_ADMIN_USERNAME || "").trim();
+  const superAdminPassword = process.env.SUPER_ADMIN_PASSWORD || "";
+  if (!validUsername(superAdminUsername) || !validPassword(superAdminPassword)) {
+    throw new Error("Set SUPER_ADMIN_USERNAME and SUPER_ADMIN_PASSWORD in the environment.");
+  }
 
   const existing = await users.findOne({ role: "superadmin" });
   const { salt, passwordHash } = await createPasswordHash(superAdminPassword);
@@ -201,13 +203,14 @@ export async function initDb(): Promise<void> {
 
   dbPromise = (async () => {
     try {
-      let mongoUri = process.env.MONGODB_URI || DEFAULT_MONGO_URI;
-      if (mongoUri.includes("ehnxldo.mongodb.net") || !mongoUri.includes("wglrehg.mongodb.net")) {
-        mongoUri = DEFAULT_MONGO_URI;
-      }
+      const mongoUri = process.env.MONGODB_URI?.trim();
+      const databaseName = process.env.MONGODB_DB?.trim();
+      if (!mongoUri) throw new Error("MONGODB_URI is required.");
+      if (!databaseName) throw new Error("MONGODB_DB is required.");
       client = new MongoClient(mongoUri, { serverSelectionTimeoutMS: 10000 });
       await client.connect();
-      const database: Db = client.db(DEFAULT_MONGO_DB);
+      const database: Db = client.db(databaseName);
+      databaseRef = database;
       data = database.collection("alokdia_data");
       users = database.collection("admin_users");
       sessions = database.collection("admin_sessions");
@@ -219,6 +222,7 @@ export async function initDb(): Promise<void> {
       try { await passwordResets.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }); } catch {}
       try { await alumniRegistrations.createIndex({ batch: 1, section: 1 }); } catch {}
       try { await alumniRegistrations.createIndex({ createdAt: -1 }); } catch {}
+      await ensureSmsIndexes(database);
       await ensureSuperAdmin();
     } catch (err) {
       client = null;
@@ -251,13 +255,10 @@ export async function handleApiRequest(request: Request): Promise<Response | nul
     // Health check
     if (url.pathname === "/api" || url.pathname === "/api/health") {
       const count = await alumniRegistrations.countDocuments();
-      const mongoUri = process.env.MONGODB_URI || DEFAULT_MONGO_URI;
-      const hostMatch = mongoUri.match(/@([^/?]+)/);
       return jsonResponse({
         ok: true,
         message: "Alokdia Full-Stack API is running",
         db: alumniRegistrations.dbName,
-        clusterHost: hostMatch ? hostMatch[1] : "unknown",
         totalAlumniRegistrations: count,
       });
     }
@@ -496,7 +497,8 @@ export async function handleApiRequest(request: Request): Promise<Response | nul
           400,
         );
       }
-      const apiKey = process.env.IMGBB_API_KEY || "38e192da06ac6b9d648e5ae307b24d48";
+      const apiKey = process.env.IMGBB_API_KEY;
+      if (!apiKey) return jsonResponse({ error: "Image upload is not configured." }, 503);
       const form = new FormData();
       form.set("image", body.image.slice(body.image.indexOf(",") + 1));
       const uploadResponse = await fetch(
@@ -539,10 +541,10 @@ export async function handleApiRequest(request: Request): Promise<Response | nul
       if (
         photo &&
         photo.startsWith("data:image/") &&
-        (process.env.IMGBB_API_KEY || "38e192da06ac6b9d648e5ae307b24d48")
+        process.env.IMGBB_API_KEY
       ) {
         try {
-          const apiKey = process.env.IMGBB_API_KEY || "38e192da06ac6b9d648e5ae307b24d48";
+          const apiKey = process.env.IMGBB_API_KEY;
           const form = new FormData();
           form.set("image", photo.slice(photo.indexOf(",") + 1));
           const uploadRes = await fetch(
@@ -586,7 +588,9 @@ export async function handleApiRequest(request: Request): Promise<Response | nul
     // Alumni Registrations list
     if (url.pathname === "/api/alumni/registrations" && request.method === "GET") {
       const auth = await getSession(request);
-      if (!auth) return jsonResponse({ error: "Please sign in to continue." }, 401);
+      if (!auth || !["superadmin", "admin"].includes(auth.user.role)) {
+        return jsonResponse({ error: "Admin access is required." }, auth ? 403 : 401);
+      }
 
       const batchFilter = url.searchParams.get("batch")?.trim();
       const sectionFilter = url.searchParams.get("section")?.trim();
@@ -626,7 +630,9 @@ export async function handleApiRequest(request: Request): Promise<Response | nul
       request.method === "DELETE"
     ) {
       const auth = await getSession(request);
-      if (!auth) return jsonResponse({ error: "Please sign in to continue." }, 401);
+      if (!auth || !["superadmin", "admin"].includes(auth.user.role)) {
+        return jsonResponse({ error: "Admin access is required." }, auth ? 403 : 401);
+      }
       const targetId = decodeURIComponent(parts[3]);
       const orConditions: any[] = [{ _id: targetId as any }, { id: targetId as any }];
       if (ObjectId.isValid(targetId)) {
@@ -718,7 +724,9 @@ export async function handleApiRequest(request: Request): Promise<Response | nul
 
       if (request.method === "PUT") {
         const auth = await getSession(request);
-        if (!auth) return jsonResponse({ error: "Please sign in to continue." }, 401);
+        if (!auth || !["superadmin", "admin"].includes(auth.user.role)) {
+          return jsonResponse({ error: "Admin access is required." }, auth ? 403 : 401);
+        }
         const body: any = await request.json();
         if (!isValidItems(body)) {
           return jsonResponse({ error: "Expected items with unique integer ids" }, 400);
@@ -733,7 +741,9 @@ export async function handleApiRequest(request: Request): Promise<Response | nul
 
       if (request.method === "DELETE") {
         const auth = await getSession(request);
-        if (!auth) return jsonResponse({ error: "Please sign in to continue." }, 401);
+        if (!auth || !["superadmin", "admin"].includes(auth.user.role)) {
+          return jsonResponse({ error: "Admin access is required." }, auth ? 403 : 401);
+        }
         await data.deleteOne({ _id: collection as any });
         return jsonResponse({ ok: true });
       }
@@ -748,7 +758,9 @@ export async function handleApiRequest(request: Request): Promise<Response | nul
 
       if (request.method === "PUT") {
         const auth = await getSession(request);
-        if (!auth) return jsonResponse({ error: "Please sign in to continue." }, 401);
+        if (!auth || !["superadmin", "admin"].includes(auth.user.role)) {
+          return jsonResponse({ error: "Admin access is required." }, auth ? 403 : 401);
+        }
         const body: any = await request.json();
         if (!body || typeof body !== "object" || Array.isArray(body)) {
           return jsonResponse({ error: "Expected a school settings object" }, 400);
@@ -760,6 +772,31 @@ export async function handleApiRequest(request: Request): Promise<Response | nul
         );
         return jsonResponse({ ok: true });
       }
+    }
+
+    if (
+      url.pathname.startsWith("/api/public/") ||
+      url.pathname.startsWith("/api/portal/") ||
+      url.pathname.startsWith("/api/sms/")
+    ) {
+      const auth = await getSession(request);
+      const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+      const smsResponse = await handleSmsRequest({
+        db: databaseRef,
+        url,
+        method: request.method,
+        ip,
+        auth: auth ? { user: auth.user as unknown as AuthUserRecord, session: auth.session as unknown as { _id: string } } : null,
+        readBody: async () => {
+          const parsed = await request.json();
+          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+            throw Object.assign(new Error("Expected JSON object"), { status: 400 });
+          }
+          return parsed as Record<string, unknown>;
+        },
+        sendJson: (payload, status = 200) => jsonResponse(payload, status),
+      });
+      if (smsResponse instanceof Response) return smsResponse;
     }
 
     return jsonResponse({ error: "Endpoint not found" }, 404);

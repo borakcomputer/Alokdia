@@ -8,11 +8,21 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import {
   ArrowDown,
   ArrowUp,
+  Banknote,
   Bell,
   BarChart3,
+  BookOpen,
+  CalendarCheck,
   CalendarDays,
+  ClipboardCheck,
+  FileSpreadsheet,
+  Film,
   Grid2x2,
+  History,
+  Inbox,
+  LayoutDashboard,
   School,
+  Shield,
   Trophy,
   Download,
   ExternalLink,
@@ -43,6 +53,11 @@ import {
 } from "@/components/admin/AdminLogin";
 import { SuperAdminPanel } from "@/components/admin/SuperAdminPanel";
 import { AdminAlumniRegistrations } from "@/components/admin/AdminAlumniRegistrations";
+import { AdminDashboard } from "@/components/admin/sms/AdminDashboard";
+import { AdminClassesPanel, AdminStudentsPanel, AdminTeachersPanel } from "@/components/admin/sms/AdminPeoplePanel";
+import { AdminAdmissionsPanel, AdminAttendancePanel, AdminExamsPanel, AdminRoutineCalendarPanel } from "@/components/admin/sms/AdminAcademicOpsPanel";
+import { AdminFeesPanel, AdminInquiriesNotificationsPanel, AdminLibraryPanel, AdminReportsPanel } from "@/components/admin/sms/AdminFinanceLibraryPanel";
+import { AdminAuditLogsPanel, AdminUsersManagementPanel } from "@/components/admin/sms/AdminUsersAuditPanel";
 import {
   DEFAULT_SCHOOL,
   exportAll,
@@ -69,6 +84,7 @@ import { alumni } from "@/data/alumni";
 import { parentReviews } from "@/data/parents";
 import { ICON_OPTIONS } from "@/data/icons";
 import { defaultAchievementRows, defaultQuickRows, defaultResultRows } from "@/data/serializable";
+import { defaultDownloads, defaultSyllabus, defaultVideos } from "@/data/schoolData";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -364,16 +380,86 @@ const SECTIONS: Section[] = [
       { key: "percent", label: "Pass rate (%)", type: "text", placeholder: "92" },
     ],
   },
+  {
+    key: "videos",
+    label: "Video Gallery",
+    icon: Film,
+    description: "Manage campus and event videos shown on the Video Gallery page.",
+    defaults: defaultVideos as Item[],
+    titleKey: "title",
+    subtitleKey: "category",
+    imageKey: "thumbnail",
+    fields: [
+      { key: "title", englishKey: "titleEn", label: "Video title", type: "text" },
+      { key: "description", englishKey: "descriptionEn", label: "Description", type: "textarea" },
+      { key: "category", englishKey: "categoryEn", label: "Category", type: "text", placeholder: "সাংস্কৃতিক" },
+      { key: "thumbnail", label: "Thumbnail image", type: "image" },
+      { key: "videoUrl", label: "YouTube or MP4 URL", type: "text", optional: true, placeholder: "https://youtube.com/watch?v=..." },
+      { key: "date", label: "Year / Date", type: "text", optional: true, placeholder: "২০২৬" },
+    ],
+  },
+  {
+    key: "downloads",
+    label: "Downloads",
+    icon: Download,
+    description: "Manage files and links listed on the Download Center (/downloads).",
+    defaults: defaultDownloads as Item[],
+    titleKey: "title",
+    subtitleKey: "category",
+    fields: [
+      { key: "title", englishKey: "titleEn", label: "Document title", type: "text" },
+      { key: "category", englishKey: "categoryEn", label: "Category", type: "text", placeholder: "ভর্তি" },
+      { key: "description", englishKey: "descriptionEn", label: "Description", type: "textarea" },
+      { key: "fileUrl", label: "URL or Path", type: "text", placeholder: "/admission or https://..." },
+      { key: "updatedAt", label: "Updated", type: "text", optional: true, placeholder: "২০২৬" },
+    ],
+  },
+  {
+    key: "syllabus",
+    label: "Syllabus",
+    icon: BookOpen,
+    description: "Manage subject-wise syllabus items shown on Academic Program (/academic-program).",
+    defaults: defaultSyllabus as Item[],
+    titleKey: "subjectBn",
+    subtitleKey: "className",
+    fields: [
+      { key: "className", label: "Class (e.g. Class 6)", type: "text" },
+      { key: "group", label: "Group", type: "text", optional: true, placeholder: "General / Science" },
+      { key: "subjectCode", label: "Subject Code", type: "text", placeholder: "101" },
+      { key: "subjectBn", englishKey: "subjectEn", label: "Subject Name", type: "text" },
+      { key: "topicsBn", englishKey: "topicsEn", label: "Topics", type: "textarea" },
+      { key: "marksDistribution", label: "Marks Distribution", type: "text" },
+    ],
+  },
 ];
 
 // ---------------------------------------------------------------- Page
 
-type TabKey = CollectionKey | "school" | "settings" | "accounts" | "alumni_registrations";
+type TabKey =
+  | CollectionKey
+  | "dashboard"
+  | "sms_teachers"
+  | "sms_students"
+  | "sms_classes"
+  | "sms_admissions"
+  | "sms_attendance"
+  | "sms_exams"
+  | "sms_routines"
+  | "sms_fees"
+  | "sms_library"
+  | "sms_reports"
+  | "sms_inquiries"
+  | "sms_users"
+  | "sms_audit"
+  | "school"
+  | "settings"
+  | "accounts"
+  | "alumni_registrations";
 
 function AdminPage() {
   const [ready, setReady] = useState(false);
   const [user, setUser] = useState<AdminUser | null>(null);
-  const [tab, setTab] = useState<TabKey>("notices");
+  const [tab, setTab] = useState<TabKey>("dashboard");
 
   useEffect(() => {
     void getAdminSession()
@@ -393,17 +479,57 @@ function AdminPage() {
   if (!ready) return <div className="min-h-screen bg-background" />;
   if (!user) return <AdminLogin onSuccess={setUser} />;
 
+  if (!["superadmin", "admin"].includes(user.role)) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-muted/40 px-4">
+        <div className="max-w-md rounded-2xl border bg-card p-8 text-center space-y-4">
+          <h1 className="text-xl font-bold">School Portal Account ({user.role})</h1>
+          <p className="text-sm text-muted-foreground">
+            Your account is configured for the Teacher/Student/Parent Portal rather than the Admin Panel.
+          </p>
+          <div className="flex justify-center gap-2">
+            <Button asChild><Link to="/portal">Open School Portal</Link></Button>
+            <Button variant="outline" onClick={async () => { await adminLogout(); setUser(null); }}>Log Out</Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const section = SECTIONS.find((s) => s.key === tab);
+
+  const opsTabs: { key: TabKey; label: string; icon: typeof Bell }[] = [
+    { key: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+    { key: "sms_teachers", label: "Teachers & Staff", icon: Users },
+    { key: "sms_students", label: "Students", icon: GraduationCap },
+    { key: "sms_classes", label: "Classes & Subjects", icon: School },
+    { key: "sms_admissions", label: "Admissions", icon: ClipboardCheck },
+    { key: "sms_attendance", label: "Attendance", icon: CalendarCheck },
+    { key: "sms_exams", label: "Exams & Results", icon: FileSpreadsheet },
+    { key: "sms_routines", label: "Routine & Calendar", icon: CalendarDays },
+    { key: "sms_fees", label: "Fees & Payments", icon: Banknote },
+    { key: "sms_library", label: "Library", icon: BookOpen },
+    { key: "sms_reports", label: "Reports & CSV", icon: BarChart3 },
+    { key: "sms_inquiries", label: "Inquiries & Alerts", icon: Inbox },
+    { key: "sms_users", label: "Users & Portals", icon: Shield },
+  ];
 
   return (
     <div className="min-h-screen bg-muted/40 font-sans">
-      <header className="sticky top-0 z-20 border-b bg-card">
-        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
+      <header className="no-print sticky top-0 z-20 border-b bg-card">
+        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3">
           <img src={logo} alt="" className="h-9 w-9 object-contain" />
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-base font-bold leading-tight">Admin Panel</h1>
-            <p className="truncate text-xs text-muted-foreground">Alokdia High School</p>
+            <h1 className="truncate text-base font-bold leading-tight">
+              Admin & School Management Panel
+            </h1>
+            <p className="truncate text-xs text-muted-foreground">
+              Alokdia High School · Signed in as {user.username} ({user.role})
+            </p>
           </div>
+          <Button asChild variant="outline" size="sm">
+            <Link to="/portal">Portal</Link>
+          </Button>
           <Button asChild variant="outline" size="sm">
             <Link to="/" target="_blank">
               <ExternalLink /> View Website
@@ -427,11 +553,28 @@ function AdminPage() {
         </div>
       </header>
 
-      <div className="mx-auto grid max-w-6xl gap-6 px-4 py-6 md:grid-cols-[220px_1fr]">
+      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 md:grid-cols-[240px_1fr]">
         <nav
-          className="flex gap-2 overflow-x-auto md:flex-col md:overflow-visible"
+          className="no-print flex gap-2 overflow-x-auto md:flex-col md:overflow-visible"
           aria-label="Admin menu"
         >
+          <p className="hidden px-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground md:block">
+            School Operations
+          </p>
+          {opsTabs.map((item) => (
+            <TabButton key={item.key} active={tab === item.key} onClick={() => setTab(item.key)}>
+              <item.icon className="h-4 w-4" /> {item.label}
+            </TabButton>
+          ))}
+          {user.role === "superadmin" && (
+            <TabButton active={tab === "sms_audit"} onClick={() => setTab("sms_audit")}>
+              <History className="h-4 w-4" /> Audit Logs & DB Backup
+            </TabButton>
+          )}
+
+          <p className="hidden px-2 pt-3 text-[11px] font-bold uppercase tracking-wider text-muted-foreground md:block">
+            Website CMS
+          </p>
           {SECTIONS.map((s) => (
             <TabButton key={s.key} active={tab === s.key} onClick={() => setTab(s.key)}>
               <s.icon className="h-4 w-4" /> {s.label}
@@ -446,12 +589,16 @@ function AdminPage() {
           <TabButton active={tab === "school"} onClick={() => setTab("school")}>
             <School className="h-4 w-4" /> School Information
           </TabButton>
+
+          <p className="hidden px-2 pt-3 text-[11px] font-bold uppercase tracking-wider text-muted-foreground md:block">
+            System
+          </p>
           <TabButton active={tab === "settings"} onClick={() => setTab("settings")}>
             <KeyRound className="h-4 w-4" /> Settings & Backup
           </TabButton>
           {user.role === "superadmin" && (
             <TabButton active={tab === "accounts"} onClick={() => setTab("accounts")}>
-              <Users className="h-4 w-4" /> Admin Accounts
+              <Users className="h-4 w-4" /> Admin Approvals
             </TabButton>
           )}
         </nav>
@@ -459,6 +606,34 @@ function AdminPage() {
         <main className="min-w-0">
           {section ? (
             <CollectionManager key={section.key} section={section} />
+          ) : tab === "dashboard" ? (
+            <AdminDashboard onNavigate={(t) => setTab(t as TabKey)} />
+          ) : tab === "sms_teachers" ? (
+            <AdminTeachersPanel />
+          ) : tab === "sms_students" ? (
+            <AdminStudentsPanel />
+          ) : tab === "sms_classes" ? (
+            <AdminClassesPanel />
+          ) : tab === "sms_admissions" ? (
+            <AdminAdmissionsPanel />
+          ) : tab === "sms_attendance" ? (
+            <AdminAttendancePanel />
+          ) : tab === "sms_exams" ? (
+            <AdminExamsPanel />
+          ) : tab === "sms_routines" ? (
+            <AdminRoutineCalendarPanel />
+          ) : tab === "sms_fees" ? (
+            <AdminFeesPanel />
+          ) : tab === "sms_library" ? (
+            <AdminLibraryPanel />
+          ) : tab === "sms_reports" ? (
+            <AdminReportsPanel />
+          ) : tab === "sms_inquiries" ? (
+            <AdminInquiriesNotificationsPanel />
+          ) : tab === "sms_users" ? (
+            <AdminUsersManagementPanel currentUser={user} />
+          ) : tab === "sms_audit" && user.role === "superadmin" ? (
+            <AdminAuditLogsPanel />
           ) : tab === "alumni_registrations" ? (
             <AdminAlumniRegistrations />
           ) : tab === "school" ? (

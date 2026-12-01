@@ -310,6 +310,20 @@ const translations: Record<string, string> = {
   "বেসরকারি মাধ্যমিক বিদ্যালয়": "Private Secondary School",
   "ইআইআইএন:": "EIIN:",
   "নির্বাচন করুন": "Select language",
+  "শিক্ষাক্রম ও সিলেবাস": "Curriculum & Syllabus",
+  "ভর্তি ও অনলাইন আবেদন": "Admission & Online Apply",
+  "ফলাফল ও মার্কশিট": "Results & Marksheet",
+  "ডাউনলোড কেন্দ্র": "Download Center",
+  "বিজ্ঞানাগার ও আইসিটি": "Science & ICT Lab",
+  "ক্যাম্পাস ও নিরাপত্তা": "Campus & Safety",
+  "ভর্তি তথ্য ও আবেদন": "Admission & Apply",
+  "ডাউনলোড": "Downloads",
+  "পোর্টাল লগইন": "Portal Login",
+  "পোর্টাল": "Portal",
+  "সচরাচর জিজ্ঞাসা (FAQ)": "FAQ",
+  "সাইটম্যাপ": "Sitemap",
+  "গোপনীয়তা নীতি": "Privacy Policy",
+  "শর্তাবলি": "Terms & Conditions",
 };
 
 const bengaliByEnglish: Record<string, string> = {

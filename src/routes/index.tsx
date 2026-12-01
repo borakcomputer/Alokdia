@@ -11,6 +11,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Download,
   Facebook,
   FileText,
   Filter,
@@ -25,10 +26,13 @@ import {
   Megaphone,
   Menu,
   Phone,
+  Play,
   Quote,
   School,
+  ShieldCheck,
   Trophy,
   User,
+  UserCheck,
   UsersRound,
   X,
 } from "lucide-react";
@@ -43,6 +47,7 @@ import { leaders as defaultLeaders } from "@/data/leaders";
 import { notices as defaultNotices } from "@/data/notices";
 import { parentReviews as defaultParentReviews } from "@/data/parents";
 import { defaultAchievementRows, defaultQuickRows, defaultResultRows } from "@/data/serializable";
+import { defaultVideos } from "@/data/schoolData";
 import { LINK_STRIP, MENU, SCHOOL, SCHOOL_SOURCES, FACEBOOK_URL, FOOTER_LINKS } from "@/data/site";
 import { slides as defaultSlides } from "@/data/slides";
 import type {
@@ -56,6 +61,7 @@ import type {
   QuickItem,
   ResultPoint,
   Slide,
+  VideoItem,
 } from "@/data/types";
 import { useCollection } from "@/lib/admin-store";
 import { useLanguage } from "@/lib/language";
@@ -92,6 +98,7 @@ function HomePage() {
   const achievementRows = useCollection("achievements", defaultAchievementRows);
   const quickRows = useCollection("quick", defaultQuickRows);
   const resultRows = useCollection("results", defaultResultRows);
+  const videos = useCollection<VideoItem>("videos", defaultVideos);
 
   const achievementItems = useMemo<Achievement[]>(
     () => achievementRows.map((item) => ({ ...item, icon: getIcon(item.icon) })),
@@ -127,6 +134,7 @@ function HomePage() {
         <HomeParentReviews reviews={parentReviews} />
         <HomeNewsEvents events={events} categories={EVENT_CATEGORIES} />
         <HomePhotoGallery photos={galleryPhotos} />
+        <HomeVideoSection videos={videos} />
         <HomeAchievements items={achievementItems} />
         <HomeResultsChart results={results} />
         <HomeQuickAccess items={quickItems} />
@@ -160,6 +168,13 @@ function HomeTopBar() {
           </span>
         </div>
         <div className="shrink-0 flex items-center gap-2">
+          <a
+            href="/portal"
+            className="hidden sm:inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-accent hover:text-accent-foreground transition-colors"
+          >
+            <UserCheck className="h-3.5 w-3.5" />
+            {t("পোর্টাল")}
+          </a>
           <div
             className="flex items-center rounded-full border border-current/30 p-0.5"
             aria-label={t("নির্বাচন করুন")}
@@ -354,7 +369,7 @@ function HomeNoticeTicker({ notices }: { notices: Notice[] }) {
   );
 }
 
-const LINK_ICONS = [FileText, ChartNoAxesColumn, CalendarDays, Facebook];
+const LINK_ICONS = [FileText, ChartNoAxesColumn, CalendarDays, Download, ShieldCheck, GraduationCap, Facebook];
 
 function HomeLinkStrip() {
   const { t } = useLanguage();
@@ -522,8 +537,8 @@ function HomeNoticeBoard({ notices }: { notices: Notice[] }) {
                 className={`grid h-14 w-14 shrink-0 place-items-center rounded-xl text-primary-foreground shadow-sm transition-transform duration-300 group-hover:scale-105 ${NOTICE_TONES[index % NOTICE_TONES.length]}`}
               >
                 <span className="text-center leading-none">
-                  <b className="block text-xl">{t(notice.day)}</b>
-                  <span className="text-[10px] uppercase font-bold tracking-wider">{t(notice.month)}</span>
+                  <b className="block text-xl tabular-nums">{t(notice.day)}</b>
+                  <span className="text-xs font-bold">{t(notice.month)}</span>
                 </span>
               </span>
               <span className="flex-1">
@@ -898,8 +913,8 @@ function HomeNewsEvents({ events, categories }: { events: EventItem[]; categorie
                       className="mx-auto mb-1 h-3.5 w-3.5 text-primary"
                       aria-hidden="true"
                     />
-                    <b className="block text-lg text-primary">{t(event.day)}</b>
-                    <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">{t(event.month ?? "")}</span>
+                    <b className="block text-lg text-primary tabular-nums">{t(event.day)}</b>
+                    <span className="text-xs font-bold text-muted-foreground">{t(event.month ?? "")}</span>
                   </span>
                 )}
                 <span className="absolute right-3 top-3 rounded-full bg-secondary px-3 py-1 text-xs font-bold text-secondary-foreground shadow-sm">
@@ -1044,6 +1059,58 @@ function HomePhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
         </DialogContent>
       </Dialog>
     </>
+  );
+}
+
+function HomeVideoSection({ videos }: { videos: VideoItem[] }) {
+  const { localized } = useLanguage();
+  const displayVideos = videos.slice(0, 4);
+  if (!displayVideos.length) return null;
+
+  return (
+    <section id="video-gallery" className="bg-card py-14 border-t">
+      <div className="mx-auto max-w-7xl px-4">
+        <HomeSectionTitle
+          kicker="ক্যাম্পাস ভিডিও"
+          title="ভিডিও গ্যালারি"
+          action="সব দেখুন"
+          href="/video-gallery"
+        />
+        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {displayVideos.map((video) => (
+            <a
+              key={video.id}
+              href="/video-gallery"
+              className="group overflow-hidden rounded-2xl border bg-background shadow-card transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/40 hover:shadow-xl"
+            >
+              <div className="relative overflow-hidden">
+                <img
+                  src={video.thumbnail}
+                  alt={localized(video.title, video.titleEn)}
+                  loading="lazy"
+                  width={640}
+                  height={360}
+                  className="aspect-video w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+                <span className="absolute inset-0 grid place-items-center bg-black/30 transition group-hover:bg-black/45">
+                  <span className="grid h-11 w-11 place-items-center rounded-full bg-accent text-accent-foreground shadow-lg transition group-hover:scale-110">
+                    <Play className="ml-0.5 h-5 w-5 fill-current" />
+                  </span>
+                </span>
+              </div>
+              <div className="p-4">
+                <span className="text-[11px] font-bold text-secondary">
+                  {localized(video.category, video.categoryEn)}
+                </span>
+                <h3 className="mt-1 line-clamp-2 text-sm font-bold text-foreground group-hover:text-primary">
+                  {localized(video.title, video.titleEn)}
+                </h3>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -1319,6 +1386,23 @@ function HomeFooter() {
       <div className="h-1 bg-rule" />
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 text-center text-xs opacity-75 sm:flex-row">
         <p>{localized(SCHOOL.copyright, SCHOOL.copyrightEn)}</p>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <a href="/privacy-policy" className="hover:text-accent hover:underline">
+            {t("গোপনীয়তা নীতি")}
+          </a>
+          <span>·</span>
+          <a href="/terms" className="hover:text-accent hover:underline">
+            {t("শর্তাবলি")}
+          </a>
+          <span>·</span>
+          <a href="/faq" className="hover:text-accent hover:underline">
+            FAQ
+          </a>
+          <span>·</span>
+          <a href="/sitemap" className="hover:text-accent hover:underline">
+            {t("সাইটম্যাপ")}
+          </a>
+        </div>
         <span className="hidden sm:inline" aria-hidden="true">
           ·
         </span>

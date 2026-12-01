@@ -18,19 +18,26 @@ import { Route as AdmissionRouteImport } from './routes/admission'
 import { Route as ClassRoutineRouteImport } from './routes/class-routine'
 import { Route as ClubsRouteImport } from './routes/clubs'
 import { Route as ContactUsRouteImport } from './routes/contact-us'
+import { Route as DownloadsRouteImport } from './routes/downloads'
 import { Route as FacilitiesRouteImport } from './routes/facilities'
+import { Route as FaqRouteImport } from './routes/faq'
 import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as LibraryRouteImport } from './routes/library'
 import { Route as NewsEventsRouteImport } from './routes/news-events'
 import { Route as NoticesRouteImport } from './routes/notices'
+import { Route as PortalRouteImport } from './routes/portal'
+import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as ResultsRouteImport } from './routes/results'
 import { Route as RulesRouteImport } from './routes/rules'
 import { Route as ScienceLabRouteImport } from './routes/science-lab'
+import { Route as SitemapRouteImport } from './routes/sitemap'
 import { Route as SportsRouteImport } from './routes/sports'
 import { Route as TeachersRouteImport } from './routes/teachers'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as VideoGalleryRouteImport } from './routes/video-gallery'
 import { Route as NewsEventsIdRouteImport } from './routes/news-events.$id'
 import { Route as NoticesIdRouteImport } from './routes/notices.$id'
+import { Route as TeachersIdRouteImport } from './routes/teachers.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -77,9 +84,19 @@ const ContactUsRoute = ContactUsRouteImport.update({
   path: '/contact-us',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DownloadsRoute = DownloadsRouteImport.update({
+  id: '/downloads',
+  path: '/downloads',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FacilitiesRoute = FacilitiesRouteImport.update({
   id: '/facilities',
   path: '/facilities',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaqRoute = FaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GalleryRoute = GalleryRouteImport.update({
@@ -102,6 +119,16 @@ const NoticesRoute = NoticesRouteImport.update({
   path: '/notices',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PortalRoute = PortalRouteImport.update({
+  id: '/portal',
+  path: '/portal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
+  id: '/privacy-policy',
+  path: '/privacy-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResultsRoute = ResultsRouteImport.update({
   id: '/results',
   path: '/results',
@@ -117,6 +144,11 @@ const ScienceLabRoute = ScienceLabRouteImport.update({
   path: '/science-lab',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapRoute = SitemapRouteImport.update({
+  id: '/sitemap',
+  path: '/sitemap',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SportsRoute = SportsRouteImport.update({
   id: '/sports',
   path: '/sports',
@@ -125,6 +157,11 @@ const SportsRoute = SportsRouteImport.update({
 const TeachersRoute = TeachersRouteImport.update({
   id: '/teachers',
   path: '/teachers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VideoGalleryRoute = VideoGalleryRouteImport.update({
@@ -142,6 +179,11 @@ const NoticesIdRoute = NoticesIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => NoticesRoute,
 } as any)
+const TeachersIdRoute = TeachersIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => TeachersRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -153,19 +195,26 @@ export interface FileRoutesByFullPath {
   '/class-routine': typeof ClassRoutineRoute
   '/clubs': typeof ClubsRoute
   '/contact-us': typeof ContactUsRoute
+  '/downloads': typeof DownloadsRoute
   '/facilities': typeof FacilitiesRoute
+  '/faq': typeof FaqRoute
   '/gallery': typeof GalleryRoute
   '/library': typeof LibraryRoute
   '/news-events': typeof NewsEventsRouteWithChildren
   '/notices': typeof NoticesRouteWithChildren
+  '/portal': typeof PortalRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/results': typeof ResultsRoute
   '/rules': typeof RulesRoute
   '/science-lab': typeof ScienceLabRoute
+  '/sitemap': typeof SitemapRoute
   '/sports': typeof SportsRoute
-  '/teachers': typeof TeachersRoute
+  '/teachers': typeof TeachersRouteWithChildren
+  '/terms': typeof TermsRoute
   '/video-gallery': typeof VideoGalleryRoute
   '/news-events/$id': typeof NewsEventsIdRoute
   '/notices/$id': typeof NoticesIdRoute
+  '/teachers/$id': typeof TeachersIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -177,19 +226,26 @@ export interface FileRoutesByTo {
   '/class-routine': typeof ClassRoutineRoute
   '/clubs': typeof ClubsRoute
   '/contact-us': typeof ContactUsRoute
+  '/downloads': typeof DownloadsRoute
   '/facilities': typeof FacilitiesRoute
+  '/faq': typeof FaqRoute
   '/gallery': typeof GalleryRoute
   '/library': typeof LibraryRoute
   '/news-events': typeof NewsEventsRouteWithChildren
   '/notices': typeof NoticesRouteWithChildren
+  '/portal': typeof PortalRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/results': typeof ResultsRoute
   '/rules': typeof RulesRoute
   '/science-lab': typeof ScienceLabRoute
+  '/sitemap': typeof SitemapRoute
   '/sports': typeof SportsRoute
-  '/teachers': typeof TeachersRoute
+  '/teachers': typeof TeachersRouteWithChildren
+  '/terms': typeof TermsRoute
   '/video-gallery': typeof VideoGalleryRoute
   '/news-events/$id': typeof NewsEventsIdRoute
   '/notices/$id': typeof NoticesIdRoute
+  '/teachers/$id': typeof TeachersIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -202,19 +258,26 @@ export interface FileRoutesById {
   '/class-routine': typeof ClassRoutineRoute
   '/clubs': typeof ClubsRoute
   '/contact-us': typeof ContactUsRoute
+  '/downloads': typeof DownloadsRoute
   '/facilities': typeof FacilitiesRoute
+  '/faq': typeof FaqRoute
   '/gallery': typeof GalleryRoute
   '/library': typeof LibraryRoute
   '/news-events': typeof NewsEventsRouteWithChildren
   '/notices': typeof NoticesRouteWithChildren
+  '/portal': typeof PortalRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/results': typeof ResultsRoute
   '/rules': typeof RulesRoute
   '/science-lab': typeof ScienceLabRoute
+  '/sitemap': typeof SitemapRoute
   '/sports': typeof SportsRoute
-  '/teachers': typeof TeachersRoute
+  '/teachers': typeof TeachersRouteWithChildren
+  '/terms': typeof TermsRoute
   '/video-gallery': typeof VideoGalleryRoute
   '/news-events/$id': typeof NewsEventsIdRoute
   '/notices/$id': typeof NoticesIdRoute
+  '/teachers/$id': typeof TeachersIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -228,19 +291,26 @@ export interface FileRouteTypes {
     | '/class-routine'
     | '/clubs'
     | '/contact-us'
+    | '/downloads'
     | '/facilities'
+    | '/faq'
     | '/gallery'
     | '/library'
     | '/news-events'
     | '/notices'
+    | '/portal'
+    | '/privacy-policy'
     | '/results'
     | '/rules'
     | '/science-lab'
+    | '/sitemap'
     | '/sports'
     | '/teachers'
+    | '/terms'
     | '/video-gallery'
     | '/news-events/$id'
     | '/notices/$id'
+    | '/teachers/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -252,19 +322,26 @@ export interface FileRouteTypes {
     | '/class-routine'
     | '/clubs'
     | '/contact-us'
+    | '/downloads'
     | '/facilities'
+    | '/faq'
     | '/gallery'
     | '/library'
     | '/news-events'
     | '/notices'
+    | '/portal'
+    | '/privacy-policy'
     | '/results'
     | '/rules'
     | '/science-lab'
+    | '/sitemap'
     | '/sports'
     | '/teachers'
+    | '/terms'
     | '/video-gallery'
     | '/news-events/$id'
     | '/notices/$id'
+    | '/teachers/$id'
   id:
     | '__root__'
     | '/'
@@ -276,19 +353,26 @@ export interface FileRouteTypes {
     | '/class-routine'
     | '/clubs'
     | '/contact-us'
+    | '/downloads'
     | '/facilities'
+    | '/faq'
     | '/gallery'
     | '/library'
     | '/news-events'
     | '/notices'
+    | '/portal'
+    | '/privacy-policy'
     | '/results'
     | '/rules'
     | '/science-lab'
+    | '/sitemap'
     | '/sports'
     | '/teachers'
+    | '/terms'
     | '/video-gallery'
     | '/news-events/$id'
     | '/notices/$id'
+    | '/teachers/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -301,16 +385,22 @@ export interface RootRouteChildren {
   ClassRoutineRoute: typeof ClassRoutineRoute
   ClubsRoute: typeof ClubsRoute
   ContactUsRoute: typeof ContactUsRoute
+  DownloadsRoute: typeof DownloadsRoute
   FacilitiesRoute: typeof FacilitiesRoute
+  FaqRoute: typeof FaqRoute
   GalleryRoute: typeof GalleryRoute
   LibraryRoute: typeof LibraryRoute
   NewsEventsRoute: typeof NewsEventsRouteWithChildren
   NoticesRoute: typeof NoticesRouteWithChildren
+  PortalRoute: typeof PortalRoute
+  PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   ResultsRoute: typeof ResultsRoute
   RulesRoute: typeof RulesRoute
   ScienceLabRoute: typeof ScienceLabRoute
+  SitemapRoute: typeof SitemapRoute
   SportsRoute: typeof SportsRoute
-  TeachersRoute: typeof TeachersRoute
+  TeachersRoute: typeof TeachersRouteWithChildren
+  TermsRoute: typeof TermsRoute
   VideoGalleryRoute: typeof VideoGalleryRoute
 }
 
@@ -379,11 +469,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContactUsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/downloads': {
+      id: '/downloads'
+      path: '/downloads'
+      fullPath: '/downloads'
+      preLoaderRoute: typeof DownloadsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/facilities': {
       id: '/facilities'
       path: '/facilities'
       fullPath: '/facilities'
       preLoaderRoute: typeof FacilitiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faq': {
+      id: '/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof FaqRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/gallery': {
@@ -414,6 +518,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NoticesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/portal': {
+      id: '/portal'
+      path: '/portal'
+      fullPath: '/portal'
+      preLoaderRoute: typeof PortalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy-policy': {
+      id: '/privacy-policy'
+      path: '/privacy-policy'
+      fullPath: '/privacy-policy'
+      preLoaderRoute: typeof PrivacyPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/results': {
       id: '/results'
       path: '/results'
@@ -435,6 +553,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ScienceLabRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sitemap': {
+      id: '/sitemap'
+      path: '/sitemap'
+      fullPath: '/sitemap'
+      preLoaderRoute: typeof SitemapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sports': {
       id: '/sports'
       path: '/sports'
@@ -447,6 +572,13 @@ declare module '@tanstack/react-router' {
       path: '/teachers'
       fullPath: '/teachers'
       preLoaderRoute: typeof TeachersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/video-gallery': {
@@ -469,6 +601,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/notices/$id'
       preLoaderRoute: typeof NoticesIdRouteImport
       parentRoute: typeof NoticesRoute
+    }
+    '/teachers/$id': {
+      id: '/teachers/$id'
+      path: '/$id'
+      fullPath: '/teachers/$id'
+      preLoaderRoute: typeof TeachersIdRouteImport
+      parentRoute: typeof TeachersRoute
     }
   }
 }
@@ -496,6 +635,18 @@ const NoticesRouteChildren: NoticesRouteChildren = {
 const NoticesRouteWithChildren =
   NoticesRoute._addFileChildren(NoticesRouteChildren)
 
+interface TeachersRouteChildren {
+  TeachersIdRoute: typeof TeachersIdRoute
+}
+
+const TeachersRouteChildren: TeachersRouteChildren = {
+  TeachersIdRoute: TeachersIdRoute,
+}
+
+const TeachersRouteWithChildren = TeachersRoute._addFileChildren(
+  TeachersRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutUsRoute: AboutUsRoute,
@@ -506,16 +657,22 @@ const rootRouteChildren: RootRouteChildren = {
   ClassRoutineRoute: ClassRoutineRoute,
   ClubsRoute: ClubsRoute,
   ContactUsRoute: ContactUsRoute,
+  DownloadsRoute: DownloadsRoute,
   FacilitiesRoute: FacilitiesRoute,
+  FaqRoute: FaqRoute,
   GalleryRoute: GalleryRoute,
   LibraryRoute: LibraryRoute,
   NewsEventsRoute: NewsEventsRouteWithChildren,
   NoticesRoute: NoticesRouteWithChildren,
+  PortalRoute: PortalRoute,
+  PrivacyPolicyRoute: PrivacyPolicyRoute,
   ResultsRoute: ResultsRoute,
   RulesRoute: RulesRoute,
   ScienceLabRoute: ScienceLabRoute,
+  SitemapRoute: SitemapRoute,
   SportsRoute: SportsRoute,
-  TeachersRoute: TeachersRoute,
+  TeachersRoute: TeachersRouteWithChildren,
+  TermsRoute: TermsRoute,
   VideoGalleryRoute: VideoGalleryRoute,
 }
 export const routeTree = rootRouteImport

@@ -184,7 +184,7 @@ function AboutPage() {
         </section>
 
         <section className="dashboard-surface px-4 py-12 sm:py-16">
-          <div className="mx-auto grid max-w-7xl gap-6 lg:grid-cols-2">
+          <div className="mx-auto grid max-w-7xl gap-6 lg:grid-cols-3">
             <article className="dashboard-panel p-6 sm:p-8">
               <ShieldCheck className="h-8 w-8 text-primary" />
               <h2 className="mt-4 text-2xl font-bold">{t("আমাদের অঙ্গীকার")}</h2>
@@ -193,6 +193,16 @@ function AboutPage() {
               </p>
             </article>
             <article className="dashboard-panel dashboard-panel-accent p-6 sm:p-8">
+              <Landmark className="h-8 w-8 text-secondary" />
+              <h2 className="mt-4 text-2xl font-bold">{localized("লক্ষ্য ও উদ্দেশ্য (Mission & Vision)", "Mission & Vision")}</h2>
+              <p className="mt-3 leading-7 text-muted-foreground">
+                {localized(
+                  "গ্রামীণ শিক্ষার্থীদের জন্য মানসম্মত, প্রযুক্তি-সক্ষম ও নৈতিক মূল্যবোধভিত্তিক মাধ্যমিক শিক্ষা নিশ্চিত করা এবং বিজ্ঞানমনস্ক নাগরিক হিসেবে গড়ে তোলা।",
+                  "To deliver quality, technology-enabled, and values-driven secondary education for rural students, nurturing thoughtful and capable citizens.",
+                )}
+              </p>
+            </article>
+            <article className="dashboard-panel p-6 sm:p-8">
               <h2 className="text-2xl font-bold">{t("আরও জানতে চান?")}</h2>
               <p className="mt-3 leading-7 text-muted-foreground">
                 {t(

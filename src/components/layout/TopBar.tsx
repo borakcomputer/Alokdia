@@ -1,5 +1,5 @@
 // একদম উপরের গাঢ় বার: ফোন, ইমেইল, স্থাপিত সাল, EIIN
-import { Phone, Mail, Landmark, IdCard } from "lucide-react";
+import { Phone, Mail, Landmark, IdCard, UserCheck } from "lucide-react";
 import { SCHOOL } from "@/data/site";
 import { useLanguage } from "@/lib/language";
 
@@ -26,6 +26,13 @@ export function TopBar() {
           </span>
         </div>
         <div className="shrink-0 flex items-center gap-2">
+          <a
+            href="/portal"
+            className="hidden sm:inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-accent hover:text-accent-foreground transition-colors"
+          >
+            <UserCheck className="h-3.5 w-3.5" />
+            {t("পোর্টাল")}
+          </a>
           <div
             className="flex items-center rounded-full border border-current/30 p-0.5"
             aria-label={t("নির্বাচন করুন")}

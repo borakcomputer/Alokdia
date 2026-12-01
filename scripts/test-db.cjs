@@ -1,7 +1,12 @@
 const { MongoClient } = require('mongodb');
 
-const uri = process.env.MONGODB_URI || 'mongodb+srv://alokdia:0nFyLBo6Ts86EZ5O@mahedi.wglrehg.mongodb.net/';
-const dbName = process.env.MONGODB_DB || 'alokdia_school';
+const uri = process.env.MONGODB_URI;
+const dbName = process.env.MONGODB_DB;
+
+if (!uri || !dbName) {
+  console.error('Set MONGODB_URI and MONGODB_DB before running this test.');
+  process.exit(1);
+}
 
 const client = new MongoClient(uri, { serverSelectionTimeoutMS: 5000 });
 

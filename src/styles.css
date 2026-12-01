@@ -55,7 +55,8 @@
   --color-topbar-foreground: var(--topbar-foreground);
   --color-navbar: var(--navbar);
   --color-info: var(--info);
-  --font-sans: "Hind Siliguri", "Noto Sans Bengali", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Bengali", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", "Noto Sans Bengali", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -187,9 +188,9 @@
 
   body {
     font-family: var(--font-sans);
-    font-size: 1.05rem;
+    font-size: 1.02rem;
     line-height: 1.65;
-    letter-spacing: 0.01em;
+    font-variant-numeric: tabular-nums lining-nums;
     background-color: var(--color-background);
     color: var(--color-foreground);
     -webkit-font-smoothing: antialiased;
@@ -198,6 +199,22 @@
     transition:
       background-color 280ms ease,
       color 280ms ease;
+  }
+
+  html[lang="bn"] body {
+    letter-spacing: 0;
+  }
+
+  /* Prevent letter-spacing from splitting Bengali matras and numerals */
+  html[lang="bn"] .tracking-tight,
+  html[lang="bn"] .tracking-wider,
+  html[lang="bn"] .tracking-widest,
+  html[lang="bn"] [class*="tracking-["] {
+    letter-spacing: 0 !important;
+  }
+
+  html[lang="en"] body {
+    letter-spacing: -0.005em;
   }
 
   button, input, optgroup, select, textarea {
@@ -798,6 +815,31 @@ footer li a:hover { transform: translateX(4px); color: var(--a); }
 .ct-submit:hover svg { transform: translateX(4px); }
 .ct-submit svg { transition: transform 0.3s; }
 .ct-status { animation: ctRise 0.5s both; }
+
+/* Print-friendly sheets for Routine, Marksheet, Fee Receipt & Reports */
+@media print {
+  .site-topbar,
+  .site-header,
+  .site-navigation,
+  .notice-ticker,
+  .link-strip,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: white !important;
+    color: black !important;
+  }
+
+  .print-sheet {
+    box-shadow: none !important;
+    border: 1px solid #cbd5e1 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+}
 
 /* Map: হালকা ঢোকা + ঘেরা ফ্রেম */
 .ct-map { opacity: 0; animation: ctRise 0.9s 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards; }

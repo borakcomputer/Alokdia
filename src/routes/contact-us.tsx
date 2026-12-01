@@ -8,6 +8,7 @@ import { TopBar } from "@/components/layout/TopBar";
 import { leaders as defaultLeaders } from "@/data/leaders";
 import { useCollection } from "@/lib/admin-store";
 import { SCHOOL } from "@/data/site";
+import { DATABASE_API } from "@/lib/database-api";
 import { useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/contact-us")({
@@ -30,20 +31,37 @@ function ContactPage() {
   const leaders = useCollection("leaders", defaultLeaders);
   const { t, localized } = useLanguage();
   const [formMessage, setFormMessage] = useState("");
+  const [sending, setSending] = useState(false);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const formData = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    const name = String(formData.get("name") ?? "");
+    const email = String(formData.get("email") ?? "");
     const subject = String(formData.get("subject") ?? "");
-    const body = [
-      `${t("নাম")}: ${String(formData.get("name") ?? "")}`,
-      `${t("ইমেইল")}: ${String(formData.get("email") ?? "")}`,
-      "",
-      String(formData.get("message") ?? ""),
-    ].join("\n");
-    const mailto = `mailto:${SCHOOL.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const message = String(formData.get("message") ?? "");
 
-    window.location.href = mailto;
+    setSending(true);
+    try {
+      const res = await fetch(`${DATABASE_API}/public/inquiries`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name, email, subject, message }),
+      });
+      if (res.ok) {
+        form.reset();
+        setFormMessage(localized("আপনার বার্তা সফলভাবে বিদ্যালয় অফিসে পাঠানো হয়েছে।", "Your message has been sent to the school office."));
+        return;
+      }
+    } catch {
+      // Fallback to email app if backend is offline
+    } finally {
+      setSending(false);
+    }
+
+    const body = [`${t("নাম")}: ${name}`, `${t("ইমেইল")}: ${email}`, "", message].join("\n");
+    window.location.href = `mailto:${SCHOOL.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     setFormMessage(t("আপনার ইমেইল অ্যাপে বার্তাটি পাঠানোর জন্য প্রস্তুত করা হয়েছে।"));
   };
 
@@ -222,9 +240,10 @@ function ContactPage() {
                   </label>
                   <button
                     type="submit"
-                    className="ct-submit inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground shadow-card transition hover:-translate-y-0.5 active:translate-y-0 active:scale-95"
+                    disabled={sending}
+                    className="ct-submit inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground shadow-card transition hover:-translate-y-0.5 active:translate-y-0 active:scale-95 disabled:opacity-60"
                   >
-                    {t("ইমেইল অ্যাপে বার্তা খুলুন")} <ArrowRight className="h-4 w-4" />
+                    {sending ? localized("পাঠানো হচ্ছে...", "Sending...") : t("বার্তা পাঠান")} <ArrowRight className="h-4 w-4" />
                   </button>
                   {formMessage && (
                     <p

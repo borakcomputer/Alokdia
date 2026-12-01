@@ -101,3 +101,40 @@ export type QuickItem = {
   colorClass: string;
   href?: string; // ঐচ্ছিক: কার্ডে ক্লিক করলে কোথায় যাবে
 };
+
+export type VideoItem = {
+  id: number;
+  title: string;
+  titleEn?: string;
+  description: string;
+  descriptionEn?: string;
+  category: string;
+  categoryEn?: string;
+  thumbnail: string;
+  videoUrl: string;
+  date?: string;
+};
+
+export type DownloadItem = {
+  id: number;
+  title: string;
+  titleEn?: string;
+  category: string;
+  categoryEn?: string;
+  description: string;
+  descriptionEn?: string;
+  fileUrl: string;
+  updatedAt?: string;
+};
+
+export type SyllabusItem = {
+  id: number;
+  className: string;
+  group?: string;
+  subjectCode: string;
+  subjectBn: string;
+  subjectEn: string;
+  topicsBn: string;
+  topicsEn: string;
+  marksDistribution: string;
+};

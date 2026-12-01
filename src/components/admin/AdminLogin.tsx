@@ -23,8 +23,13 @@ const SCHOOL_NAME = "Alokdia High School";
 export type AdminUser = {
   id: string;
   username: string;
-  role: "superadmin" | "admin";
-  status: "active" | "pending";
+  role: "superadmin" | "admin" | "teacher" | "student" | "parent";
+  status: "active" | "pending" | "disabled";
+  displayName?: string;
+  permissions?: string[];
+  linkedTeacherId?: string;
+  linkedStudentId?: string;
+  linkedStudentIds?: string[];
 };
 
 export async function adminApi<T>(path: string, body?: unknown, method = "POST"): Promise<T> {

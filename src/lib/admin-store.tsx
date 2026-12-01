@@ -21,7 +21,10 @@ export type CollectionKey =
   | "parents"
   | "achievements"
   | "quick"
-  | "results";
+  | "results"
+  | "videos"
+  | "downloads"
+  | "syllabus";
 
 const ALL_KEYS: CollectionKey[] = [
   "notices",
@@ -34,6 +37,9 @@ const ALL_KEYS: CollectionKey[] = [
   "achievements",
   "quick",
   "results",
+  "videos",
+  "downloads",
+  "syllabus",
 ];
 
 export function loadCollection<T>(key: CollectionKey): T[] | null {

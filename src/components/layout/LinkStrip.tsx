@@ -1,9 +1,9 @@
 // নোটিশের নিচের ছোট লিংকের সারি (ভর্তি তথ্য, ফলাফল, ফেসবুক...)
-import { CalendarDays, ChartNoAxesColumn, Facebook, FileText } from "lucide-react";
+import { CalendarDays, ChartNoAxesColumn, Download, Facebook, FileText, GraduationCap, ShieldCheck } from "lucide-react";
 import { LINK_STRIP } from "@/data/site";
 import { useLanguage } from "@/lib/language";
 
-const LINK_ICONS = [FileText, ChartNoAxesColumn, CalendarDays, Facebook];
+const LINK_ICONS = [FileText, ChartNoAxesColumn, CalendarDays, Download, ShieldCheck, GraduationCap, Facebook];
 
 export function LinkStrip() {
   const { t } = useLanguage();

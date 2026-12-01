@@ -54,12 +54,14 @@ export const MENU: MenuItem[] = [
     label: "একাডেমিক",
     href: "/academic-program",
     sub: [
-      { label: "শিক্ষাক্রম", href: "/academic-program" },
+      { label: "শিক্ষাক্রম ও সিলেবাস", href: "/academic-program" },
+      { label: "ক্লাস রুটিন", href: "/class-routine" },
       { label: "একাডেমিক ক্যালেন্ডার", href: "/academic-calendar" },
       { label: "নিয়মাবলি", href: "/rules" },
-      { label: "ভর্তি", href: "/admission" },
+      { label: "ভর্তি ও অনলাইন আবেদন", href: "/admission" },
       { label: "শিক্ষকবৃন্দ", href: "/teachers" },
-      { label: "ফলাফল", href: "/results" },
+      { label: "ফলাফল ও মার্কশিট", href: "/results" },
+      { label: "ডাউনলোড কেন্দ্র", href: "/downloads" },
     ],
   },
   { label: "নোটিশ", href: "/notices" },
@@ -77,8 +79,9 @@ export const MENU: MenuItem[] = [
     href: "/facilities",
     sub: [
       { label: "পাঠাগার", href: "/library" },
-      { label: "বিজ্ঞানাগার", href: "/science-lab" },
+      { label: "বিজ্ঞানাগার ও আইসিটি", href: "/science-lab" },
       { label: "খেলাধুলা", href: "/sports" },
+      { label: "ক্যাম্পাস ও নিরাপত্তা", href: "/facilities" },
     ],
   },
   { label: "যোগাযোগ", href: "/contact-us" },
@@ -86,9 +89,11 @@ export const MENU: MenuItem[] = [
 
 // মেনুর নিচের ছোট লিংক স্ট্রিপ
 export const LINK_STRIP = [
-  { label: "ভর্তি তথ্য", href: "/admission" },
+  { label: "ভর্তি তথ্য ও আবেদন", href: "/admission" },
   { label: "পরীক্ষার ফলাফল", href: "/results" },
   { label: "ক্লাস রুটিন", href: "/class-routine" },
+  { label: "ডাউনলোড", href: "/downloads" },
+  { label: "পোর্টাল লগইন", href: "/portal" },
   { label: "প্রাক্তন শিক্ষার্থী", href: "/#alumni" },
   { label: "ফেসবুক গ্রুপ", href: FACEBOOK_URL },
 ];
@@ -97,9 +102,13 @@ export const LINK_STRIP = [
 export const FOOTER_LINKS = [
   { label: "হোম", href: "/#top" },
   { label: "আমাদের সম্পর্কে", href: "/about-us" },
-  { label: "প্রাক্তন শিক্ষার্থী", href: "/#alumni" },
+  { label: "শিক্ষকবৃন্দ", href: "/teachers" },
   { label: "ভর্তি", href: "/admission" },
+  { label: "ক্লাস রুটিন", href: "/class-routine" },
   { label: "নোটিশ", href: "/notices" },
-  { label: "সংবাদ ও অনুষ্ঠান", href: "/news-events" },
+  { label: "ডাউনলোড", href: "/downloads" },
+  { label: "পোর্টাল লগইন", href: "/portal" },
+  { label: "সচরাচর জিজ্ঞাসা (FAQ)", href: "/faq" },
   { label: "যোগাযোগ", href: "/contact-us" },
+  { label: "সাইটম্যাপ", href: "/sitemap" },
 ];

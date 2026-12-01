@@ -99,11 +99,25 @@ export function Footer() {
         </div>
       </div>
       <div className="h-1 bg-rule" />
-      <div className="flex flex-col items-center justify-between gap-1 px-10 py-4 text-center text-xs opacity-70 sm:flex-row sm:gap-2">
+      <div className="flex flex-col items-center justify-between gap-2 px-10 py-4 text-center text-xs opacity-75 sm:flex-row">
         <p>{localized(SCHOOL.copyright, SCHOOL.copyrightEn)}</p>
-        <span className="hidden sm:inline" aria-hidden="true">
-          ·
-        </span>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <a href="/privacy-policy" className="hover:text-accent hover:underline">
+            {t("গোপনীয়তা নীতি")}
+          </a>
+          <span>·</span>
+          <a href="/terms" className="hover:text-accent hover:underline">
+            {t("শর্তাবলি")}
+          </a>
+          <span>·</span>
+          <a href="/faq" className="hover:text-accent hover:underline">
+            FAQ
+          </a>
+          <span>·</span>
+          <a href="/sitemap" className="hover:text-accent hover:underline">
+            {t("সাইটম্যাপ")}
+          </a>
+        </div>
         <p>
           Developed by{" "}
           <a
