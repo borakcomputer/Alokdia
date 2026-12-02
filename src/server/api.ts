@@ -159,9 +159,28 @@ function isValidItems(value: unknown): boolean {
   );
 }
 
+function resolveDatabaseName(mongoUri: string): string {
+  const configured = process.env["MONGODB_DB"]?.trim() || process.env["MONGODB_NAME"]?.trim();
+  if (configured) return configured;
+  try {
+    const parsed = new URL(mongoUri);
+    const fromUri = parsed.pathname.replace(/^\/+/, "").trim();
+    if (fromUri) return decodeURIComponent(fromUri);
+  } catch {
+    // Fallback if URI isn't URL-parseable
+  }
+  return "alokdia_school";
+}
+
 async function ensureSuperAdmin(): Promise<void> {
-  const superAdminUsername = (process.env.SUPER_ADMIN_USERNAME || "").trim();
-  const superAdminPassword = process.env.SUPER_ADMIN_PASSWORD || "";
+  const superAdminUsername = (process.env["SUPER_ADMIN_USERNAME"] || "").trim();
+  const superAdminPassword = process.env["SUPER_ADMIN_PASSWORD"] || "";
+
+  if (!superAdminUsername && !superAdminPassword) {
+    const existing = await users.findOne({ role: "superadmin" });
+    if (existing) return;
+  }
+
   if (!validUsername(superAdminUsername) || !validPassword(superAdminPassword)) {
     throw new Error("Set SUPER_ADMIN_USERNAME and SUPER_ADMIN_PASSWORD in the environment.");
   }
@@ -203,10 +222,9 @@ export async function initDb(): Promise<void> {
 
   dbPromise = (async () => {
     try {
-      const mongoUri = process.env.MONGODB_URI?.trim();
-      const databaseName = process.env.MONGODB_DB?.trim();
+      const mongoUri = process.env["MONGODB_URI"]?.trim();
       if (!mongoUri) throw new Error("MONGODB_URI is required.");
-      if (!databaseName) throw new Error("MONGODB_DB is required.");
+      const databaseName = resolveDatabaseName(mongoUri);
       client = new MongoClient(mongoUri, { serverSelectionTimeoutMS: 10000 });
       await client.connect();
       const database: Db = client.db(databaseName);
@@ -243,7 +261,7 @@ export async function handleApiRequest(request: Request): Promise<Response | nul
       status: 204,
       headers: {
         "access-control-allow-origin": "*",
-        "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS",
+        "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
         "access-control-allow-headers": "content-type, authorization, cookie",
       },
     });
