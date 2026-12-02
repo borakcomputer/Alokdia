@@ -6,7 +6,7 @@
 // ======================================================================
 import { useCallback, useEffect, useState } from "react";
 import { SCHOOL } from "@/data/site";
-import { DATABASE_API } from "@/lib/database-api";
+import { DATABASE_API, getAuthHeaders } from "@/lib/database-api";
 
 const PREFIX = "alokdia:data:";
 const EVENT = "alokdia:data-changed";
@@ -61,12 +61,14 @@ function reportDatabaseFailure(error: unknown) {
 }
 
 async function databaseRequest<T>(path: string, method = "GET", body?: unknown): Promise<T> {
-  const init: RequestInit = { method };
-  if (body !== undefined) {
-    init.headers = { "content-type": "application/json" };
-    init.body = JSON.stringify(body);
-  }
-  const response = await fetch(`${DATABASE_API}${path}`, { ...init, credentials: "include" });
+  const headers = getAuthHeaders(body !== undefined ? { "content-type": "application/json" } : undefined);
+  const init: RequestInit = {
+    method,
+    credentials: "include",
+    ...(Object.keys(headers).length > 0 ? { headers } : {}),
+    ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+  };
+  const response = await fetch(`${DATABASE_API}${path}`, init);
   const contentType = response.headers.get("content-type") || "";
   if (!contentType.includes("application/json")) {
     throw new Error(`Database request returned non-JSON response (${response.status})`);

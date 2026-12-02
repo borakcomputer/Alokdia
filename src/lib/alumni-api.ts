@@ -1,4 +1,4 @@
-import { DATABASE_API } from "@/lib/database-api";
+import { DATABASE_API, getAuthHeaders } from "@/lib/database-api";
 
 export type AlumniRegistrationItem = {
   id: string;
@@ -73,6 +73,7 @@ export async function fetchAlumniRegistrations(params?: {
     response = await fetch(url, {
       method: "GET",
       credentials: "include",
+      headers: getAuthHeaders(),
     });
   } catch {
     throw new Error("সার্ভারের সাথে সংযোগ স্থাপন করা যায়নি।");
@@ -91,6 +92,7 @@ export async function deleteAlumniRegistration(id: string): Promise<boolean> {
     response = await fetch(`${DATABASE_API}/alumni/registrations/${encodeURIComponent(id)}`, {
       method: "DELETE",
       credentials: "include",
+      headers: getAuthHeaders(),
     });
   } catch {
     throw new Error("সার্ভারের সাথে সংযোগ স্থাপন করা যায়নি।");

@@ -1,4 +1,4 @@
-import { DATABASE_API } from "@/lib/database-api";
+import { DATABASE_API, getAuthHeaders } from "@/lib/database-api";
 
 type ImgbbResponse = {
   url?: string;
@@ -9,7 +9,7 @@ export async function uploadImageToImgbb({ data }: { data: { image: string } }) 
   const response = await fetch(`${DATABASE_API}/upload`, {
     method: "POST",
     credentials: "include",
-    headers: { "content-type": "application/json" },
+    headers: getAuthHeaders({ "content-type": "application/json" }),
     body: JSON.stringify(data),
   });
   const contentType = response.headers.get("content-type") || "";

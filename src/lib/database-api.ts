@@ -9,8 +9,43 @@ export const DATABASE_API = (
   typeof window === "undefined"
     ? configuredApi && configuredApi.startsWith("http")
       ? configuredApi
-      : "http://127.0.0.1:8765/api"
+      : "http://127.0.0.1:5000/api"
     : !configuredApi || (isLocalConfigured && !isBrowserLocal)
       ? "/api"
       : configuredApi
 ).replace(/\/+$/, "");
+
+const AUTH_TOKEN_KEY = "alokdia:auth_token";
+
+export function getAuthToken(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage.getItem(AUTH_TOKEN_KEY) || window.sessionStorage.getItem(AUTH_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setAuthToken(token: string | null): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (token) {
+      window.localStorage.setItem(AUTH_TOKEN_KEY, token);
+      window.sessionStorage.removeItem(AUTH_TOKEN_KEY);
+    } else {
+      window.localStorage.removeItem(AUTH_TOKEN_KEY);
+      window.sessionStorage.removeItem(AUTH_TOKEN_KEY);
+    }
+  } catch {
+    // Ignore storage errors in restricted browser contexts
+  }
+}
+
+export function getAuthHeaders(extra?: Record<string, string>): Record<string, string> {
+  const headers: Record<string, string> = { ...(extra ?? {}) };
+  const token = getAuthToken();
+  if (token) {
+    headers["authorization"] = `Bearer ${token}`;
+  }
+  return headers;
+}

@@ -106,7 +106,7 @@ export function AlumniRegistrationModal({
         section: section.trim(),
         profession: profession.trim(),
         address: address.trim(),
-        photo: photo || undefined,
+        ...(photo ? { photo } : {}),
       });
 
       setSuccess(true);

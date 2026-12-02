@@ -84,13 +84,17 @@ async function createPasswordHash(password: string) {
   };
 }
 
-async function verifyPassword(password: string, user: any): Promise<boolean> {
-  const hash = (await scrypt(
-    password,
-    Buffer.from(user.passwordSalt, "hex"),
-    64,
-  )) as Buffer;
-  return timingSafeEqual(Buffer.from(hash), Buffer.from(user.passwordHash, "hex"));
+async function verifyPassword(password: string, user: Record<string, unknown>): Promise<boolean> {
+  if (typeof user["passwordSalt"] !== "string" || typeof user["passwordHash"] !== "string") {
+    return false;
+  }
+  const salt = Buffer.from(user["passwordSalt"], "hex");
+  const expected = Buffer.from(user["passwordHash"], "hex");
+  if (salt.length === 0 || expected.length === 0) return false;
+  const hash = (await scrypt(password, salt, 64)) as Buffer;
+  const actual = Buffer.from(hash);
+  if (actual.length !== expected.length) return false;
+  return timingSafeEqual(actual, expected);
 }
 
 function validUsername(value: unknown): value is string {
@@ -125,7 +129,7 @@ function publicUser(user: any) {
 async function getSession(request: Request) {
   const authHeader = request.headers.get("authorization");
   const bearerToken = authHeader?.replace(/^Bearer\s+/i, "").trim();
-  const cookieToken = getCookies(request).alokdia_session;
+  const cookieToken = getCookies(request)["alokdia_session"];
   const token = bearerToken || cookieToken;
 
   if (!token) return null;
@@ -134,7 +138,7 @@ async function getSession(request: Request) {
     expiresAt: { $gt: new Date() },
   });
   if (!session) return null;
-  const user = await users.findOne({ _id: session.userId, status: "active" });
+  const user = await users.findOne({ _id: session["userId"], status: "active" });
   return user ? { session, user } : null;
 }
 
@@ -221,13 +225,14 @@ export async function initDb(): Promise<void> {
   if (dbPromise) return dbPromise;
 
   dbPromise = (async () => {
+    let mongoClient: MongoClient | null = null;
     try {
       const mongoUri = process.env["MONGODB_URI"]?.trim();
       if (!mongoUri) throw new Error("MONGODB_URI is required.");
       const databaseName = resolveDatabaseName(mongoUri);
-      client = new MongoClient(mongoUri, { serverSelectionTimeoutMS: 10000 });
-      await client.connect();
-      const database: Db = client.db(databaseName);
+      mongoClient = new MongoClient(mongoUri, { serverSelectionTimeoutMS: 10000 });
+      await mongoClient.connect();
+      const database: Db = mongoClient.db(databaseName);
       databaseRef = database;
       data = database.collection("alokdia_data");
       users = database.collection("admin_users");
@@ -242,7 +247,9 @@ export async function initDb(): Promise<void> {
       try { await alumniRegistrations.createIndex({ createdAt: -1 }); } catch {}
       await ensureSmsIndexes(database);
       await ensureSuperAdmin();
+      client = mongoClient;
     } catch (err) {
+      await mongoClient?.close().catch(() => {});
       client = null;
       dbPromise = null;
       throw err;
@@ -315,7 +322,7 @@ export async function handleApiRequest(request: Request): Promise<Response | nul
         loginAttempts.set(ip, recentAttempts);
         return jsonResponse({ error: "Incorrect username or password." }, 401);
       }
-      if (user.status !== "active") {
+      if (user["status"] !== "active") {
         return jsonResponse({ error: "This account is awaiting Super Admin approval." }, 403);
       }
 
@@ -332,7 +339,8 @@ export async function handleApiRequest(request: Request): Promise<Response | nul
       });
 
       const maxAge = Math.max(0, Math.floor((expiresAt.getTime() - Date.now()) / 1000));
-      const setCookie = `alokdia_session=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/api; Max-Age=${maxAge}`;
+      const isProd = process.env["NODE_ENV"] === "production" || Boolean(process.env["VERCEL"]);
+      const setCookie = `alokdia_session=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/api; Max-Age=${maxAge}${isProd ? "; Secure" : ""}`;
 
       return jsonResponse(
         { user: publicUser(user), token },
@@ -426,7 +434,7 @@ export async function handleApiRequest(request: Request): Promise<Response | nul
         return jsonResponse({ error: "This password reset link is invalid or has expired." }, 400);
       }
       const user = await users.findOne({
-        _id: reset.userId,
+        _id: reset["userId"],
         role: "superadmin",
         status: "active",
       });
@@ -502,7 +510,9 @@ export async function handleApiRequest(request: Request): Promise<Response | nul
     // Image Upload (ImgBB)
     if (url.pathname === "/api/upload" && request.method === "POST") {
       const auth = await getSession(request);
-      if (!auth) return jsonResponse({ error: "Please sign in to continue." }, 401);
+      if (!auth || !["superadmin", "admin"].includes(String(auth.user["role"]))) {
+        return jsonResponse({ error: "Admin access is required." }, auth ? 403 : 401);
+      }
 
       const body: any = await request.json();
       if (
@@ -515,7 +525,7 @@ export async function handleApiRequest(request: Request): Promise<Response | nul
           400,
         );
       }
-      const apiKey = process.env.IMGBB_API_KEY;
+      const apiKey = process.env["IMGBB_API_KEY"];
       if (!apiKey) return jsonResponse({ error: "Image upload is not configured." }, 503);
       const form = new FormData();
       form.set("image", body.image.slice(body.image.indexOf(",") + 1));
@@ -559,10 +569,10 @@ export async function handleApiRequest(request: Request): Promise<Response | nul
       if (
         photo &&
         photo.startsWith("data:image/") &&
-        process.env.IMGBB_API_KEY
+        process.env["IMGBB_API_KEY"]
       ) {
         try {
-          const apiKey = process.env.IMGBB_API_KEY;
+          const apiKey = process.env["IMGBB_API_KEY"];
           const form = new FormData();
           form.set("image", photo.slice(photo.indexOf(",") + 1));
           const uploadRes = await fetch(
@@ -606,7 +616,7 @@ export async function handleApiRequest(request: Request): Promise<Response | nul
     // Alumni Registrations list
     if (url.pathname === "/api/alumni/registrations" && request.method === "GET") {
       const auth = await getSession(request);
-      if (!auth || !["superadmin", "admin"].includes(auth.user.role)) {
+      if (!auth || !["superadmin", "admin"].includes(String(auth.user["role"]))) {
         return jsonResponse({ error: "Admin access is required." }, auth ? 403 : 401);
       }
 
@@ -614,25 +624,25 @@ export async function handleApiRequest(request: Request): Promise<Response | nul
       const sectionFilter = url.searchParams.get("section")?.trim();
       const filter: Record<string, any> = {};
       if (batchFilter && batchFilter !== "all") {
-        filter.batch = batchFilter;
+        filter["batch"] = batchFilter;
       }
       if (sectionFilter && sectionFilter !== "all") {
-        filter.section = sectionFilter;
+        filter["section"] = sectionFilter;
       }
 
       const rawItems = await alumniRegistrations.find(filter).sort({ createdAt: -1 }).toArray();
       const items = rawItems.map((item) => ({
         id: item._id,
-        name: item.name,
-        phone: item.phone,
-        whatsapp: item.whatsapp || item.phone,
-        email: item.email || "",
-        batch: item.batch,
-        section: item.section || "",
-        profession: item.profession || "",
-        address: item.address || "",
-        photo: item.photo || "",
-        createdAt: item.createdAt,
+        name: item["name"],
+        phone: item["phone"],
+        whatsapp: item["whatsapp"] || item["phone"],
+        email: item["email"] || "",
+        batch: item["batch"],
+        section: item["section"] || "",
+        profession: item["profession"] || "",
+        address: item["address"] || "",
+        photo: item["photo"] || "",
+        createdAt: item["createdAt"],
       }));
 
       return jsonResponse({ ok: true, items });
@@ -648,10 +658,10 @@ export async function handleApiRequest(request: Request): Promise<Response | nul
       request.method === "DELETE"
     ) {
       const auth = await getSession(request);
-      if (!auth || !["superadmin", "admin"].includes(auth.user.role)) {
+      if (!auth || !["superadmin", "admin"].includes(String(auth.user["role"]))) {
         return jsonResponse({ error: "Admin access is required." }, auth ? 403 : 401);
       }
-      const targetId = decodeURIComponent(parts[3]);
+      const targetId = decodeURIComponent(parts[3] ?? "");
       const orConditions: any[] = [{ _id: targetId as any }, { id: targetId as any }];
       if (ObjectId.isValid(targetId)) {
         try {
@@ -665,18 +675,31 @@ export async function handleApiRequest(request: Request): Promise<Response | nul
     // Admin operations (Super Admin only)
     if (url.pathname.startsWith("/api/admin/")) {
       const auth = await getSession(request);
-      if (!auth || auth.user.role !== "superadmin") {
+      if (!auth || auth.user["role"] !== "superadmin") {
         return jsonResponse({ error: "Super Admin access is required." }, 403);
       }
 
       // Seed defaults
       if (url.pathname === "/api/admin/seed-defaults" && request.method === "POST") {
         const body: any = await request.json();
-        if (!body.collections || !body.school) {
+        if (
+          !body.collections ||
+          typeof body.collections !== "object" ||
+          Array.isArray(body.collections) ||
+          !body.school ||
+          typeof body.school !== "object" ||
+          Array.isArray(body.school)
+        ) {
           return jsonResponse({ error: "Default collections and school settings are required." }, 400);
         }
 
         const entries = Object.entries(body.collections);
+        if (
+          entries.length === 0 ||
+          entries.some(([key, items]) => !collectionKeys.has(key) || !isValidItems(items))
+        ) {
+          return jsonResponse({ error: "Default collections are invalid or incomplete." }, 400);
+        }
         for (const [key, items] of entries) {
           await data.updateOne(
             { _id: key as any },
@@ -730,19 +753,19 @@ export async function handleApiRequest(request: Request): Promise<Response | nul
 
     // Collections
     if (parts[0] === "api" && parts[1] === "collections" && parts.length === 3) {
-      const collection = parts[2];
+      const collection = parts[2] ?? "";
       if (!collectionKeys.has(collection)) {
         return jsonResponse({ error: "Unknown collection" }, 404);
       }
 
       if (request.method === "GET") {
         const record = await data.findOne({ _id: collection as any });
-        return jsonResponse({ items: record?.items ?? null });
+        return jsonResponse({ items: record?.["items"] ?? null });
       }
 
       if (request.method === "PUT") {
         const auth = await getSession(request);
-        if (!auth || !["superadmin", "admin"].includes(auth.user.role)) {
+        if (!auth || !["superadmin", "admin"].includes(String(auth.user["role"]))) {
           return jsonResponse({ error: "Admin access is required." }, auth ? 403 : 401);
         }
         const body: any = await request.json();
@@ -759,7 +782,7 @@ export async function handleApiRequest(request: Request): Promise<Response | nul
 
       if (request.method === "DELETE") {
         const auth = await getSession(request);
-        if (!auth || !["superadmin", "admin"].includes(auth.user.role)) {
+        if (!auth || !["superadmin", "admin"].includes(String(auth.user["role"]))) {
           return jsonResponse({ error: "Admin access is required." }, auth ? 403 : 401);
         }
         await data.deleteOne({ _id: collection as any });
@@ -771,12 +794,12 @@ export async function handleApiRequest(request: Request): Promise<Response | nul
     if (url.pathname === "/api/school") {
       if (request.method === "GET") {
         const record = await data.findOne({ _id: "school" as any });
-        return jsonResponse({ school: record?.data ?? null });
+        return jsonResponse({ school: record?.["data"] ?? null });
       }
 
       if (request.method === "PUT") {
         const auth = await getSession(request);
-        if (!auth || !["superadmin", "admin"].includes(auth.user.role)) {
+        if (!auth || !["superadmin", "admin"].includes(String(auth.user["role"]))) {
           return jsonResponse({ error: "Admin access is required." }, auth ? 403 : 401);
         }
         const body: any = await request.json();
@@ -788,6 +811,15 @@ export async function handleApiRequest(request: Request): Promise<Response | nul
           { _id: "school" as any, data: body, updatedAt: new Date() },
           { upsert: true },
         );
+        return jsonResponse({ ok: true });
+      }
+
+      if (request.method === "DELETE") {
+        const auth = await getSession(request);
+        if (!auth || !["superadmin", "admin"].includes(String(auth.user["role"]))) {
+          return jsonResponse({ error: "Admin access is required." }, auth ? 403 : 401);
+        }
+        await data.deleteOne({ _id: "school" as any });
         return jsonResponse({ ok: true });
       }
     }

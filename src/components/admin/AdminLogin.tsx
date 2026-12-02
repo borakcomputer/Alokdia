@@ -16,7 +16,7 @@ import {
   Users,
 } from "lucide-react";
 import { building, logo } from "@/data/photos";
-import { DATABASE_API } from "@/lib/database-api";
+import { DATABASE_API, getAuthHeaders, setAuthToken } from "@/lib/database-api";
 
 const SCHOOL_NAME = "Alokdia High School";
 
@@ -33,15 +33,17 @@ export type AdminUser = {
 };
 
 export async function adminApi<T>(path: string, body?: unknown, method = "POST"): Promise<T> {
-  const init: RequestInit = { method, credentials: "include" };
-  if (body !== undefined) {
-    init.headers = { "content-type": "application/json" };
-    init.body = JSON.stringify(body);
-  }
+  const headers = getAuthHeaders(body !== undefined ? { "content-type": "application/json" } : undefined);
+  const init: RequestInit = {
+    method,
+    credentials: "include",
+    ...(Object.keys(headers).length > 0 ? { headers } : {}),
+    ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+  };
   let response: Response;
   try {
     response = await fetch(`${DATABASE_API}${path}`, init);
-  } catch (err: any) {
+  } catch {
     throw new Error("সার্ভারের সাথে সংযোগ স্থাপন করা যায়নি। অনুগ্রহ করে ব্যাকএন্ড চালু আছে কিনা যাচাই করুন।");
   }
 
@@ -57,12 +59,18 @@ export async function adminApi<T>(path: string, body?: unknown, method = "POST")
   }
 
   const result = (await response.json()) as T & { error?: string };
+  if (response.status === 401) {
+    setAuthToken(null);
+  }
   if (!response.ok) throw new Error(result.error ?? `অনুরোধ ব্যর্থ হয়েছে (${response.status})`);
   return result;
 }
 
 export async function getAdminSession(): Promise<AdminUser | null> {
   const result = await adminApi<{ user: AdminUser | null }>("/auth/me", undefined, "GET");
+  if (!result.user) {
+    setAuthToken(null);
+  }
   return result.user;
 }
 
@@ -71,11 +79,14 @@ export async function adminLogin(
   password: string,
   remember: boolean,
 ): Promise<AdminUser> {
-  const result = await adminApi<{ user: AdminUser }>("/auth/login", {
+  const result = await adminApi<{ user: AdminUser; token?: string }>("/auth/login", {
     username,
     password,
     remember,
   });
+  if (result.token) {
+    setAuthToken(result.token);
+  }
   return result.user;
 }
 
@@ -83,8 +94,12 @@ export async function registerAdmin(username: string, password: string) {
   return adminApi<{ message: string }>("/auth/register", { username, password });
 }
 
-export function adminLogout() {
-  return adminApi("/auth/logout");
+export async function adminLogout() {
+  try {
+    return await adminApi("/auth/logout");
+  } finally {
+    setAuthToken(null);
+  }
 }
 
 export async function changeAdminPassword(current: string, next: string): Promise<boolean> {
