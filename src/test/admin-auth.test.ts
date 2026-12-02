@@ -1,6 +1,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { adminApi, adminLogin, adminLogout, getAdminSession } from "@/components/admin/AdminLogin";
-import { getAuthToken, setAuthToken } from "@/lib/database-api";
+import { getAuthToken, normalizeApiBase, setAuthToken } from "@/lib/database-api";
+
+describe("API base URL normalization", () => {
+  it("appends /api when an external backend URL has no path", () => {
+    expect(normalizeApiBase("https://alokdia-back.vercel.app")).toBe(
+      "https://alokdia-back.vercel.app/api",
+    );
+    expect(normalizeApiBase("https://alokdia-back.vercel.app/")).toBe(
+      "https://alokdia-back.vercel.app/api",
+    );
+    expect(normalizeApiBase("https://alokdia-back.vercel.app/api/")).toBe(
+      "https://alokdia-back.vercel.app/api",
+    );
+  });
+});
 
 describe("Admin authentication token handling", () => {
   const fetchMock = vi.fn();

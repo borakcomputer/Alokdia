@@ -1,4 +1,25 @@
 const configuredApi = import.meta.env["VITE_BACKEND_API"]?.trim();
+
+export function normalizeApiBase(rawUrl: string): string {
+  const trimmed = rawUrl.trim().replace(/\/+$/, "");
+  if (!trimmed) return "/api";
+  if (/^https?:\/\//i.test(trimmed)) {
+    try {
+      const parsed = new URL(trimmed);
+      const cleanPath = parsed.pathname.replace(/\/+$/, "");
+      if (!cleanPath || cleanPath === "/") {
+        parsed.pathname = "/api";
+      } else {
+        parsed.pathname = cleanPath;
+      }
+      return parsed.toString().replace(/\/+$/, "");
+    } catch {
+      return trimmed;
+    }
+  }
+  return trimmed;
+}
+
 const isLocalConfigured =
   !!configuredApi && /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/|$)/i.test(configuredApi);
 const isBrowserLocal =
@@ -8,11 +29,11 @@ const isBrowserLocal =
 export const DATABASE_API = (
   typeof window === "undefined"
     ? configuredApi && configuredApi.startsWith("http")
-      ? configuredApi
+      ? normalizeApiBase(configuredApi)
       : "http://127.0.0.1:5000/api"
-    : !configuredApi || (isLocalConfigured && !isBrowserLocal)
+    : isBrowserLocal || !configuredApi || (isLocalConfigured && !isBrowserLocal)
       ? "/api"
-      : configuredApi
+      : normalizeApiBase(configuredApi)
 ).replace(/\/+$/, "");
 
 const AUTH_TOKEN_KEY = "alokdia:auth_token";

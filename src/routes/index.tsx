@@ -1097,7 +1097,7 @@ function HomeVideoSection({ videos }: { videos: VideoItem[] }) {
                     <Play className="ml-0.5 h-5 w-5 fill-current" />
                   </span>
                 </span>
-              </div>
+               </div>
               <div className="p-4">
                 <span className="text-[11px] font-bold text-secondary">
                   {localized(video.category, video.categoryEn)}
