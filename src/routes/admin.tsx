@@ -74,6 +74,7 @@ import {
   type CollectionKey,
 } from "@/lib/admin-store";
 import { uploadImageToImgbb } from "@/lib/imgbb";
+import { AUTH_EXPIRED_EVENT } from "@/lib/database-api";
 import { logo } from "@/data/photos";
 import { notices } from "@/data/notices";
 import { events, EVENT_CATEGORIES } from "@/data/events";
@@ -466,6 +467,12 @@ function AdminPage() {
       .then(setUser)
       .catch((error) => console.error("Could not verify admin session:", error))
       .finally(() => setReady(true));
+  }, []);
+
+  useEffect(() => {
+    const onAuthExpired = () => setUser(null);
+    window.addEventListener(AUTH_EXPIRED_EVENT, onAuthExpired);
+    return () => window.removeEventListener(AUTH_EXPIRED_EVENT, onAuthExpired);
   }, []);
 
   useEffect(() => {

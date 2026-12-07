@@ -1,4 +1,4 @@
-import { DATABASE_API, getAuthHeaders } from "@/lib/database-api";
+import { DATABASE_API, getAuthHeaders, notifyAuthExpired } from "@/lib/database-api";
 
 export type AlumniRegistrationItem = {
   id: string;
@@ -80,6 +80,9 @@ export async function fetchAlumniRegistrations(params?: {
   }
 
   const result = await safeJson<{ items?: AlumniRegistrationItem[]; error?: string }>(response);
+  if (response.status === 401) {
+    notifyAuthExpired(result.error);
+  }
   if (!response.ok) {
     throw new Error(result.error ?? `তথ্য লোড করা যায়নি (${response.status})`);
   }
@@ -99,6 +102,9 @@ export async function deleteAlumniRegistration(id: string): Promise<boolean> {
   }
 
   const result = await safeJson<{ error?: string }>(response);
+  if (response.status === 401) {
+    notifyAuthExpired(result.error);
+  }
   if (!response.ok) {
     throw new Error(result.error ?? `মুছে ফেলা যায়নি (${response.status})`);
   }

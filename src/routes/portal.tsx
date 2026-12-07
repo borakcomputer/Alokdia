@@ -21,6 +21,7 @@ import { AdminLogin, adminLogout, getAdminSession, type AdminUser } from "@/comp
 import { Button } from "@/components/ui/button";
 import { logo } from "@/data/photos";
 import { CLASS_OPTIONS } from "@/data/schoolData";
+import { AUTH_EXPIRED_EVENT } from "@/lib/database-api";
 import { smsApi } from "@/lib/sms-api";
 
 export const Route = createFileRoute("/portal")({
@@ -61,6 +62,12 @@ function SchoolPortalPage() {
         if (sessionUser) await loadPortalMe();
       })
       .finally(() => setReady(true));
+  }, []);
+
+  useEffect(() => {
+    const onAuthExpired = () => setUser(null);
+    window.addEventListener(AUTH_EXPIRED_EVENT, onAuthExpired);
+    return () => window.removeEventListener(AUTH_EXPIRED_EVENT, onAuthExpired);
   }, []);
 
   if (!ready) return <div className="min-h-screen bg-background" />;

@@ -6,7 +6,7 @@
 // ======================================================================
 import { useCallback, useEffect, useState } from "react";
 import { SCHOOL } from "@/data/site";
-import { DATABASE_API, getAuthHeaders } from "@/lib/database-api";
+import { DATABASE_API, getAuthHeaders, notifyAuthExpired } from "@/lib/database-api";
 
 const PREFIX = "alokdia:data:";
 const EVENT = "alokdia:data-changed";
@@ -74,6 +74,9 @@ async function databaseRequest<T>(path: string, method = "GET", body?: unknown):
     throw new Error(`Database request returned non-JSON response (${response.status})`);
   }
   const result = (await response.json()) as T & { error?: string };
+  if (response.status === 401) {
+    notifyAuthExpired(result.error);
+  }
   if (!response.ok) throw new Error(result.error ?? `Database request failed (${response.status})`);
   return result;
 }

@@ -16,7 +16,12 @@ import {
   Users,
 } from "lucide-react";
 import { building, logo } from "@/data/photos";
-import { DATABASE_API, getAuthHeaders, setAuthToken } from "@/lib/database-api";
+import {
+  DATABASE_API,
+  getAuthHeaders,
+  notifyAuthExpired,
+  setAuthToken,
+} from "@/lib/database-api";
 
 const SCHOOL_NAME = "Alokdia High School";
 
@@ -60,7 +65,11 @@ export async function adminApi<T>(path: string, body?: unknown, method = "POST")
 
   const result = (await response.json()) as T & { error?: string };
   if (response.status === 401) {
-    setAuthToken(null);
+    if (!path.startsWith("/auth/login") && !path.startsWith("/auth/change-")) {
+      notifyAuthExpired(result.error);
+    } else {
+      setAuthToken(null);
+    }
   }
   if (!response.ok) throw new Error(result.error ?? `অনুরোধ ব্যর্থ হয়েছে (${response.status})`);
   return result;

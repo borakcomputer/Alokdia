@@ -62,6 +62,15 @@ export function setAuthToken(token: string | null): void {
   }
 }
 
+export const AUTH_EXPIRED_EVENT = "alokdia:auth-expired";
+
+export function notifyAuthExpired(message?: string): void {
+  setAuthToken(null);
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(AUTH_EXPIRED_EVENT, { detail: message }));
+  }
+}
+
 export function getAuthHeaders(extra?: Record<string, string>): Record<string, string> {
   const headers: Record<string, string> = { ...(extra ?? {}) };
   const token = getAuthToken();
