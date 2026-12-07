@@ -83,38 +83,43 @@ function SchoolPortalPage() {
   }
 
   return (
-    <div className="min-h-screen bg-muted/35 font-sans">
+    <div className="min-h-screen overflow-x-clip bg-muted/35 font-sans">
       <header className="no-print sticky top-0 z-20 border-b bg-card">
-        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
-          <img src={logo} alt="" className="h-9 w-9 object-contain" />
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2.5 px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3">
+          <img src={logo} alt="" className="h-8 w-8 shrink-0 object-contain sm:h-9 sm:w-9" />
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-base font-bold">
+            <h1 className="truncate text-sm font-bold sm:text-base">
               Alokdia School Portal — <span className="uppercase text-primary">{user.role}</span>
             </h1>
-            <p className="truncate text-xs text-muted-foreground">
+            <p className="truncate text-[11px] text-muted-foreground sm:text-xs">
               Signed in as {user.displayName || user.username}
             </p>
           </div>
-          {(user.role === "admin" || user.role === "superadmin") && (
-            <Button asChild size="sm" variant="default">
-              <Link to="/admin">Open Admin Panel</Link>
+          <div className="flex shrink-0 flex-wrap items-center gap-1.5 sm:gap-2">
+            {(user.role === "admin" || user.role === "superadmin") && (
+              <Button asChild size="sm" variant="default" className="h-8 px-2.5 text-xs sm:h-9 sm:px-3 sm:text-sm">
+                <Link to="/admin">Admin Panel</Link>
+              </Button>
+            )}
+            <Button asChild variant="outline" size="sm" className="h-8 px-2.5 text-xs sm:h-9 sm:px-3 sm:text-sm">
+              <Link to="/">
+                <ExternalLink className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                <span className="hidden sm:inline">Website</span>
+              </Link>
             </Button>
-          )}
-          <Button asChild variant="outline" size="sm">
-            <Link to="/">
-              <ExternalLink /> Website
-            </Link>
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={async () => {
-              await adminLogout();
-              setUser(null);
-            }}
-          >
-            <LogOut /> Sign Out
-          </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-8 px-2.5 text-xs sm:h-9 sm:px-3 sm:text-sm"
+              onClick={async () => {
+                await adminLogout();
+                setUser(null);
+              }}
+            >
+              <LogOut className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              <span className="hidden sm:inline">Sign Out</span>
+            </Button>
+          </div>
         </div>
       </header>
 
@@ -288,7 +293,7 @@ function TeacherPortalView() {
           {classStudents.map((s) => {
             const val = attMap[s.studentId] ?? "present";
             return (
-              <div key={s.studentId} className="flex items-center justify-between rounded-xl border bg-background px-4 py-2.5 text-sm">
+              <div key={s.studentId} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-background px-3 py-2.5 text-sm sm:px-4">
                 <span><strong>{s.nameBn}</strong> (Roll {s.roll})</span>
                 <div className="flex gap-1.5">
                   {(["present", "absent", "late"] as const).map((st) => (
@@ -418,7 +423,7 @@ function StudentPortalView() {
             <p className="text-sm text-muted-foreground">No published results yet.</p>
           ) : (
             data.results.map((r) => (
-              <div key={r.id} className="flex items-center justify-between rounded-xl border bg-background p-3 text-sm">
+              <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-background p-3 text-sm">
                 <div>
                   <strong>{r.examTitle}</strong>
                   <p className="text-xs text-muted-foreground">Marks: {r.totalObtained}/{r.totalFullMarks}</p>

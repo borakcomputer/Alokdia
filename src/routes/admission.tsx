@@ -201,18 +201,18 @@ function AdmissionPage() {
     "mt-1 w-full rounded-xl border bg-background px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary";
 
   return (
-    <div id="top" className="min-h-screen bg-background font-sans">
+    <div id="top" className="min-h-screen overflow-x-clip bg-background font-sans">
       <TopBar />
       <SiteHeader leaders={leaders} />
       <LinkStrip />
 
       <main>
-        <section className="no-print relative overflow-hidden bg-navbar px-4 py-14 text-topbar-foreground sm:py-20">
+        <section className="no-print relative overflow-hidden bg-navbar px-4 py-10 text-topbar-foreground sm:py-16 md:py-20">
           <div className="absolute inset-0 opacity-20 [background-image:radial-gradient(circle_at_20%_20%,white_1px,transparent_1px)] [background-size:18px_18px]" />
           <div className="relative mx-auto max-w-7xl">
-            <p className="text-sm font-semibold text-accent">{t("ভর্তি")}</p>
-            <h1 className="mt-2 text-4xl font-bold sm:text-5xl">{t("নতুন শিক্ষাবর্ষে ভর্তি")}</h1>
-            <p className="mt-3 max-w-2xl text-base opacity-85">
+            <p className="text-xs sm:text-sm font-semibold text-accent">{t("ভর্তি")}</p>
+            <h1 className="mt-2 text-2xl font-bold sm:text-4xl md:text-5xl">{t("নতুন শিক্ষাবর্ষে ভর্তি")}</h1>
+            <p className="mt-3 max-w-2xl text-sm sm:text-base opacity-85">
               {t("আলোকদিয়া উচ্চ বিদ্যালয়ে অনলাইনে ভর্তির আবেদন করুন, আবেদনের অবস্থা যাচাই করুন এবং প্রয়োজনীয় তথ্য জানুন।")}
             </p>
             <div className="mt-5 flex flex-wrap items-center gap-3">
@@ -273,7 +273,7 @@ function AdmissionPage() {
             {tab === "apply" ? (
               submittedSlip ? (
                 <div className="dashboard-panel dashboard-panel-accent print-sheet p-6 sm:p-8">
-                  <div className="flex items-start justify-between gap-4">
+                  <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="flex items-center gap-3">
                       <span className="grid h-12 w-12 place-items-center rounded-full bg-emerald-500/15 text-emerald-700">
                         <CheckCircle2 className="h-7 w-7" />

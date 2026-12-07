@@ -536,8 +536,8 @@ export function AdminRoutineCalendarPanel() {
           </form>
           <div className="space-y-2 max-h-72 overflow-y-auto">
             {routines.map((r) => (
-              <div key={r.id} className="flex items-center justify-between rounded-lg border bg-background p-2.5 text-xs">
-                <span><strong>{r.className} ({r.section})</strong> · {r.day} P{r.period}: {r.subjectName} ({r.startTime}-{r.endTime})</span>
+              <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-background p-2.5 text-xs">
+                <span className="min-w-0 flex-1 break-words"><strong>{r.className} ({r.section})</strong> · {r.day} P{r.period}: {r.subjectName} ({r.startTime}-{r.endTime})</span>
                 <Button size="icon" variant="ghost" className="text-destructive" onClick={async () => { await smsApi.del(`/sms/routines/${r.id}`); await load(); }}><Trash2 /></Button>
               </div>
             ))}
@@ -570,8 +570,8 @@ export function AdminRoutineCalendarPanel() {
           </form>
           <div className="space-y-2 max-h-72 overflow-y-auto">
             {events.map((ev) => (
-              <div key={ev.id} className="flex items-center justify-between rounded-lg border bg-background p-2.5 text-xs">
-                <span><strong>{ev.startDate}</strong> · [{ev.category}] {ev.titleBn}</span>
+              <div key={ev.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-background p-2.5 text-xs">
+                <span className="min-w-0 flex-1 break-words"><strong>{ev.startDate}</strong> · [{ev.category}] {ev.titleBn}</span>
                 <Button size="icon" variant="ghost" className="text-destructive" onClick={async () => { await smsApi.del(`/sms/academic-events/${ev.id}`); await load(); }}><Trash2 /></Button>
               </div>
             ))}

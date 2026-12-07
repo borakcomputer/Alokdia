@@ -10,7 +10,7 @@ export function LinkStrip() {
 
   return (
     <div className="link-strip border-b bg-muted">
-      <div className="mx-auto flex max-w-7xl flex-wrap justify-center gap-x-6 gap-y-1 px-4 py-2 text-sm font-semibold text-primary">
+      <div className="mx-auto flex max-w-7xl flex-wrap justify-center gap-x-4 gap-y-1.5 px-3 py-2 text-xs font-semibold text-primary sm:gap-x-6 sm:px-4 sm:text-sm">
         {LINK_STRIP.map((l, index) => {
           const Icon = LINK_ICONS[index] ?? FileText;
           return (

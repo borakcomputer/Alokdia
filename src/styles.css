@@ -181,6 +181,7 @@
   html {
     color-scheme: light;
     font-family: var(--font-sans);
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -188,8 +189,9 @@
 
   body {
     font-family: var(--font-sans);
-    font-size: 1.02rem;
+    font-size: 0.97rem;
     line-height: 1.65;
+    overflow-x: clip;
     font-variant-numeric: tabular-nums lining-nums;
     background-color: var(--color-background);
     color: var(--color-foreground);
@@ -199,6 +201,12 @@
     transition:
       background-color 280ms ease,
       color 280ms ease;
+  }
+
+  @media (min-width: 640px) {
+    body {
+      font-size: 1.02rem;
+    }
   }
 
   html[lang="bn"] body {
@@ -407,13 +415,15 @@ main [class*="rounded-2xl"],
     background-color 250ms ease;
 }
 
-main article:hover,
-main figure:hover,
-main li:hover,
-.dashboard-panel:hover,
-main [class*="rounded-2xl"]:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 16px 34px -20px color-mix(in oklab, var(--color-primary) 55%, transparent);
+@media (hover: hover) {
+  main article:hover,
+  main figure:hover,
+  main li:hover,
+  .dashboard-panel:hover,
+  main [class*="rounded-2xl"]:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 16px 34px -20px color-mix(in oklab, var(--color-primary) 55%, transparent);
+  }
 }
 
 main article img,
@@ -421,9 +431,11 @@ main figure img {
   transition: transform 650ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-main article:hover img,
-main figure:hover img {
-  transform: scale(1.045);
+@media (hover: hover) {
+  main article:hover img,
+  main figure:hover img {
+    transform: scale(1.045);
+  }
 }
 
 main button,
@@ -614,15 +626,17 @@ main article, main figure.rounded-2xl, main a.rounded-2xl {
   transition: transform 0.4s var(--ease-out), box-shadow 0.4s var(--ease-out),
     border-color 0.3s;
 }
-main article:hover, main figure.rounded-2xl:hover {
-  transform: translateY(-6px);
-  box-shadow: var(--shadow-lift);
-  border-color: color-mix(in oklab, var(--p) 45%, transparent);
+@media (hover: hover) {
+  main article:hover, main figure.rounded-2xl:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-lift);
+    border-color: color-mix(in oklab, var(--p) 45%, transparent);
+  }
+  main article:hover img { transform: scale(1.06); }
 }
 
 /* ছবির জুম হোভারে — event card */
 main article img { transition: transform 0.7s var(--ease-out); }
-main article:hover img { transform: scale(1.06); }
 main article .relative { overflow: hidden; }
 
 @supports (animation-timeline: view()) {
@@ -641,12 +655,14 @@ main article .relative { overflow: hidden; }
 
 /* ---------- 6. Notice board date badge ---------- */
 main li.border-b a { transition: padding-left 0.3s var(--ease-out), background-color 0.3s; }
-main li.border-b a:hover {
-  padding-left: 0.75rem;
-  background: linear-gradient(90deg, color-mix(in oklab, var(--p) 7%, transparent), transparent);
+@media (hover: hover) {
+  main li.border-b a:hover {
+    padding-left: 0.75rem;
+    background: linear-gradient(90deg, color-mix(in oklab, var(--p) 7%, transparent), transparent);
+  }
+  main li.border-b a:hover > span:first-child { transform: rotate(-4deg) scale(1.06); }
 }
 main li.border-b a > span:first-child { transition: transform 0.35s var(--ease-out); }
-main li.border-b a:hover > span:first-child { transform: rotate(-4deg) scale(1.06); }
 
 /* ---------- 7. Welcome banner ---------- */
 #welcome img { animation: slowPan 24s ease-in-out infinite alternate; }

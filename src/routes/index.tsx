@@ -118,7 +118,7 @@ function HomePage() {
   }, [resultRows, language]);
 
   return (
-    <div id="top" className="min-h-screen bg-background font-sans">
+    <div id="top" className="min-h-screen overflow-x-clip bg-background font-sans">
       <HomeTopBar />
       <HomeSiteHeader leaders={leaders} />
       <HomeNoticeTicker notices={notices} />
@@ -167,12 +167,12 @@ function HomeTopBar() {
             <IdCard className="h-3.5 w-3.5 text-accent" /> {t("ইআইআইএন:")} {t(SCHOOL.eiin)}
           </span>
         </div>
-        <div className="shrink-0 flex items-center gap-2">
+        <div className="shrink-0 flex items-center gap-1.5 sm:gap-2">
           <a
             href="/portal"
-            className="hidden sm:inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-accent hover:text-accent-foreground transition-colors"
+            className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 sm:px-2.5 sm:py-1 text-[11px] font-semibold text-white hover:bg-accent hover:text-accent-foreground transition-colors"
           >
-            <UserCheck className="h-3.5 w-3.5" />
+            <UserCheck className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
             {t("পোর্টাল")}
           </a>
           <div
@@ -259,7 +259,7 @@ function HomeSiteHeader({ leaders }: { leaders: Leader[] }) {
 
       <nav className="site-navigation sticky top-0 z-30 bg-navbar text-topbar-foreground shadow-md backdrop-blur-md">
         <ul
-          className={`mx-auto max-w-7xl justify-center gap-1 px-3 py-2 lg:px-4 lg:py-1 lg:flex ${open ? "flex flex-col space-y-1" : "hidden"}`}
+          className={`mx-auto max-w-7xl justify-center gap-1 px-3 py-2 lg:px-4 lg:py-1 lg:flex ${open ? "flex max-h-[calc(100dvh-4rem)] flex-col space-y-1 overflow-y-auto" : "hidden"}`}
         >
           {MENU.map((item, index) => {
             const ItemIcon = MENU_ICONS[index] ?? School;
@@ -346,11 +346,11 @@ function HomeNoticeTicker({ notices }: { notices: Notice[] }) {
 
   return (
     <div className="notice-ticker border-b bg-card shadow-xs">
-      <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5">
-        <span className="group flex shrink-0 items-center gap-1.5 rounded-full bg-secondary px-3.5 py-1 text-xs font-bold text-secondary-foreground shadow-sm animate-pulse-glow">
+      <div className="mx-auto flex max-w-7xl items-center gap-2.5 sm:gap-3 px-3 sm:px-4 py-2.5">
+        <span className="group flex shrink-0 items-center gap-1.5 rounded-full bg-secondary px-2.5 sm:px-3.5 py-1 text-[11px] sm:text-xs font-bold text-secondary-foreground shadow-sm animate-pulse-glow">
           <Megaphone className="icon-motion h-3.5 w-3.5" /> {t("জরুরি নোটিশ")}
         </span>
-        <div className="notice-ticker-track overflow-hidden whitespace-nowrap">
+        <div className="notice-ticker-track min-w-0 flex-1 overflow-hidden whitespace-nowrap">
           <div className="animate-marquee inline-block font-medium">
             {notices.slice(0, 6).map((notice) => (
               <a
@@ -376,7 +376,7 @@ function HomeLinkStrip() {
 
   return (
     <div className="link-strip border-b bg-muted/60">
-      <div className="mx-auto flex max-w-7xl flex-wrap justify-center gap-x-6 gap-y-1 px-4 py-2.5 text-sm font-semibold text-primary">
+      <div className="mx-auto flex max-w-7xl flex-wrap justify-center gap-x-4 gap-y-1.5 px-3 py-2.5 text-xs sm:gap-x-6 sm:px-4 sm:text-sm font-semibold text-primary">
         {LINK_STRIP.map((link, index) => {
           const Icon = LINK_ICONS[index] ?? FileText;
           return (
@@ -407,7 +407,7 @@ function HomeHeroSlider({ slides }: { slides: Slide[] }) {
   }, [slides.length]);
 
   return (
-    <section className="relative min-h-[460px] sm:min-h-[500px] md:min-h-[520px] lg:max-h-[560px] w-full overflow-hidden bg-topbar flex flex-col justify-end">
+    <section className="relative min-h-[420px] sm:min-h-[500px] md:min-h-[520px] lg:max-h-[560px] w-full overflow-hidden bg-topbar flex flex-col justify-end">
       {slides.map((slide, index) => (
         <img
           key={slide.id}
@@ -419,12 +419,12 @@ function HomeHeroSlider({ slides }: { slides: Slide[] }) {
           className={`hero-slide absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${index === current ? "hero-slide-active opacity-100" : "opacity-0"}`}
         />
       ))}
-      <div className="absolute inset-0 flex items-end bg-gradient-to-t from-black/95 via-black/50 to-transparent sm:bg-gradient-to-r sm:from-black/85 sm:via-black/40 sm:to-transparent px-4 pb-14 pt-16 sm:px-12 sm:pb-14">
+      <div className="absolute inset-0 flex items-end bg-gradient-to-t from-black/95 via-black/55 to-transparent sm:bg-gradient-to-r sm:from-black/85 sm:via-black/40 sm:to-transparent px-4 pb-16 pt-12 sm:px-16 sm:pb-14">
         <div
           key={current}
           className="hero-copy mx-auto w-full max-w-7xl text-primary-foreground"
         >
-          <p className="inline-flex items-center gap-2 rounded-full bg-accent/20 px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-accent backdrop-blur-xs sm:text-sm">
+          <p className="inline-flex items-center gap-2 rounded-full bg-accent/20 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-accent backdrop-blur-xs sm:text-sm">
             <span className="h-2 w-2 rounded-full bg-accent animate-pulse" />
             {t("শিক্ষা, মূল্যবোধ ও ভবিষ্যৎ")}
           </p>
@@ -434,16 +434,16 @@ function HomeHeroSlider({ slides }: { slides: Slide[] }) {
           <p className="mt-2 max-w-xl text-xs sm:text-sm md:text-base leading-relaxed text-white/90 drop-shadow line-clamp-3 sm:line-clamp-none">
             {t("আলোকদিয়া উচ্চ বিদ্যালয়ে শেখা, বিকাশ ও এগিয়ে চলার একসঙ্গে পথচলা।")}
           </p>
-          <div className="mt-5 sm:mt-6 flex flex-wrap items-center gap-2.5 sm:gap-3">
+          <div className="mt-4 sm:mt-6 flex flex-wrap items-center gap-2.5 sm:gap-3">
             <a
               href="/admission"
-              className="btn-shimmer inline-flex items-center justify-center gap-2 rounded-full bg-accent px-5 py-2.5 sm:px-6 sm:py-3 text-xs sm:text-base font-bold text-accent-foreground shadow-lg transition-transform duration-300 hover:-translate-y-1 hover:shadow-xl"
+              className="btn-shimmer inline-flex items-center justify-center gap-2 rounded-full bg-accent px-4 py-2 sm:px-6 sm:py-3 text-xs sm:text-base font-bold text-accent-foreground shadow-lg transition-transform duration-300 hover:-translate-y-1 hover:shadow-xl"
             >
               {t("ভর্তি সম্পর্কে জানুন")} <ArrowRight className="h-4 w-4" />
             </a>
             <a
               href="#about"
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-white/40 bg-black/30 px-4 py-2.5 sm:px-5 sm:py-3 text-xs sm:text-base font-semibold text-white backdrop-blur-xs transition hover:border-white hover:bg-black/50"
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-white/40 bg-black/30 px-4 py-2 sm:px-5 sm:py-3 text-xs sm:text-base font-semibold text-white backdrop-blur-xs transition hover:border-white hover:bg-black/50"
             >
               {t("আমাদের পরিচিতি")}
             </a>
@@ -452,7 +452,7 @@ function HomeHeroSlider({ slides }: { slides: Slide[] }) {
       </div>
       {/* Slide Navigation Dots */}
       {slides.length > 1 && (
-        <div className="absolute bottom-3 sm:bottom-4 right-4 sm:right-6 z-20 flex items-center gap-1.5 sm:gap-2">
+        <div className="absolute bottom-3.5 sm:bottom-4 right-4 sm:right-6 z-20 flex items-center gap-1.5 sm:gap-2">
           {slides.map((slide, index) => (
             <button
               key={slide.id}
@@ -467,14 +467,14 @@ function HomeHeroSlider({ slides }: { slides: Slide[] }) {
       <button
         onClick={() => go(-1)}
         aria-label={t("আগের স্লাইড")}
-        className="absolute left-2 sm:left-3 top-1/2 grid h-9 w-9 sm:h-11 sm:w-11 -translate-y-1/2 place-items-center rounded-full bg-card/80 text-primary shadow-md backdrop-blur-xs transition hover:bg-card hover:scale-105"
+        className="absolute bottom-3 left-3 sm:bottom-auto sm:left-3 sm:top-1/2 z-20 grid h-9 w-9 sm:h-11 sm:w-11 sm:-translate-y-1/2 place-items-center rounded-full bg-card/85 text-primary shadow-md backdrop-blur-xs transition hover:bg-card hover:scale-105"
       >
         <ChevronLeft className="icon-motion h-4 w-4 sm:h-5 sm:w-5" />
       </button>
       <button
         onClick={() => go(1)}
         aria-label={t("পরের স্লাইড")}
-        className="absolute right-2 sm:right-3 top-1/2 grid h-9 w-9 sm:h-11 sm:w-11 -translate-y-1/2 place-items-center rounded-full bg-card/80 text-primary shadow-md backdrop-blur-xs transition hover:bg-card hover:scale-105"
+        className="absolute bottom-3 left-14 sm:bottom-auto sm:left-auto sm:right-3 sm:top-1/2 z-20 grid h-9 w-9 sm:h-11 sm:w-11 sm:-translate-y-1/2 place-items-center rounded-full bg-card/85 text-primary shadow-md backdrop-blur-xs transition hover:bg-card hover:scale-105"
       >
         <ChevronRight className="icon-motion h-4 w-4 sm:h-5 sm:w-5" />
       </button>
@@ -605,7 +605,7 @@ function HomeWelcomeBanner() {
   return (
     <section
       id="welcome"
-      className="relative overflow-hidden py-24 text-center text-primary-foreground"
+      className="relative overflow-hidden py-14 sm:py-24 text-center text-primary-foreground"
     >
       <img
         src={treePlantingGroup}
@@ -618,7 +618,7 @@ function HomeWelcomeBanner() {
       <div className="absolute inset-0 bg-gradient-to-b from-topbar/85 via-topbar/75 to-topbar/90 backdrop-blur-2xs" />
       <div className="relative mx-auto max-w-3xl px-4">
         <p className="text-xs font-bold uppercase tracking-widest text-accent/90">{t("স্বাগতম")}</p>
-        <h2 className="mt-2 text-3xl font-extrabold tracking-tight md:text-5xl text-white drop-shadow-md">
+        <h2 className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight md:text-5xl text-white drop-shadow-md">
           {localized(SCHOOL.nameBn, SCHOOL.nameEn)}
         </h2>
         <p className="mt-3 text-lg font-medium text-accent drop-shadow">{localized(SCHOOL.motto, SCHOOL.mottoEn)}</p>
@@ -663,17 +663,17 @@ function HomeAbout() {
         <HomeSectionTitle kicker="আমাদের সম্পর্কে" title="আলোকদিয়ায় স্বাগতম" />
         <p className="mt-5 text-muted-foreground leading-relaxed">{localized(SCHOOL.about, SCHOOL.aboutEn)}</p>
         <h3 className="mt-6 font-bold text-primary">{t("প্রতিষ্ঠানের পরিচিতি")}</h3>
-        <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <dl className="mt-3 grid grid-cols-2 gap-2.5 sm:gap-3 sm:grid-cols-3">
           {facts.map(({ icon: Icon, label, value }) => (
             <div
               key={label}
-              className="group rounded-xl border bg-card p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md"
+              className="group rounded-xl border bg-card p-3 sm:p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md"
             >
-              <span className="mb-3 grid h-9 w-9 place-items-center rounded-lg bg-primary/10 text-primary transition-transform duration-300 group-hover:scale-110">
-                <Icon className="icon-motion h-5 w-5" aria-hidden="true" />
+              <span className="mb-2.5 sm:mb-3 grid h-8 w-8 sm:h-9 sm:w-9 place-items-center rounded-lg bg-primary/10 text-primary transition-transform duration-300 group-hover:scale-110">
+                <Icon className="icon-motion h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
               </span>
               <dt className="text-xs font-medium text-muted-foreground">{t(label)}</dt>
-              <dd className="mt-1 font-semibold text-foreground text-sm">{t(value)}</dd>
+              <dd className="mt-1 break-words font-semibold text-foreground text-xs sm:text-sm">{t(value)}</dd>
             </div>
           ))}
         </dl>
@@ -1126,15 +1126,15 @@ function HomeAchievements({ items }: { items: Achievement[] }) {
         <h2 className="text-center text-2xl md:text-3xl font-extrabold text-white mt-1">
           {t("আমাদের সাফল্যের মাইলফলক")}
         </h2>
-        <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4 sm:gap-6">
+        <div className="mt-8 sm:mt-10 grid grid-cols-2 gap-3 md:grid-cols-4 sm:gap-6">
           {items.map((item) => (
             <div
               key={item.id}
-              className="group rounded-2xl bg-white/10 p-6 text-center backdrop-blur-xs border border-white/10 transition-all duration-300 hover:-translate-y-1.5 hover:bg-white/15 hover:border-accent/40 hover:shadow-xl"
+              className="group rounded-2xl bg-white/10 p-4 sm:p-6 text-center backdrop-blur-xs border border-white/10 transition-all duration-300 hover:-translate-y-1.5 hover:bg-white/15 hover:border-accent/40 hover:shadow-xl"
             >
-              <item.icon className="mx-auto h-9 w-9 text-accent transition-transform duration-300 group-hover:scale-110" />
-              <div className="mt-3 text-3xl font-extrabold text-white tracking-tight">{t(item.number)}</div>
-              <div className="mt-1 text-sm font-medium text-white/85">{localized(item.label, item.labelEn)}</div>
+              <item.icon className="mx-auto h-7 w-7 sm:h-9 sm:w-9 text-accent transition-transform duration-300 group-hover:scale-110" />
+              <div className="mt-2.5 sm:mt-3 text-2xl sm:text-3xl font-extrabold text-white tracking-tight">{t(item.number)}</div>
+              <div className="mt-1 text-xs sm:text-sm font-medium text-white/85">{localized(item.label, item.labelEn)}</div>
             </div>
           ))}
         </div>
@@ -1190,13 +1190,13 @@ function HomeResultsChart({ results }: { results: Record<string, ResultPoint[]> 
                 {t("এসএসসি ফলাফল")}
               </h3>
               {exams.length > 0 && (
-                <div className="flex rounded-xl bg-muted p-1">
+                <div className="flex flex-wrap rounded-xl bg-muted p-1">
                   {exams.map((key) => (
                     <button
                       key={key}
                       onClick={() => setExam(key)}
                       aria-pressed={exam === key}
-                      className={`rounded-lg px-4 py-2 text-sm font-semibold ${exam === key ? "bg-card text-primary shadow-sm" : "text-muted-foreground"}`}
+                      className={`rounded-lg px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-semibold ${exam === key ? "bg-card text-primary shadow-sm" : "text-muted-foreground"}`}
                     >
                       {t(key)}
                     </button>
@@ -1205,20 +1205,22 @@ function HomeResultsChart({ results }: { results: Record<string, ResultPoint[]> 
               )}
             </div>
             {points.length > 0 ? (
-              <div className="mt-6 flex h-64 items-end gap-4 rounded-xl bg-muted/50 p-5">
-                {points.map((point) => (
-                  <div
-                    key={`${exam}-${point.year}`}
-                    className="bar-col flex h-full flex-1 flex-col items-center justify-end gap-2"
-                  >
-                    <strong className="text-sm text-primary">{t(`${point.percent}%`)}</strong>
+              <div className="mt-6 overflow-x-auto rounded-xl bg-muted/50">
+                <div className="flex h-60 sm:h-64 min-w-[280px] items-end gap-2 sm:gap-4 p-3 sm:p-5">
+                  {points.map((point) => (
                     <div
-                      className="bar-grow w-full max-w-16 rounded-t-md"
-                      style={{ height: `${point.percent * 0.8}%` }}
-                    />
-                    <span className="text-xs text-muted-foreground">{t(point.year)}</span>
-                  </div>
-                ))}
+                      key={`${exam}-${point.year}`}
+                      className="bar-col flex h-full min-w-[40px] flex-1 flex-col items-center justify-end gap-1.5 sm:gap-2"
+                    >
+                      <strong className="text-xs sm:text-sm text-primary">{t(`${point.percent}%`)}</strong>
+                      <div
+                        className="bar-grow w-full max-w-16 rounded-t-md"
+                        style={{ height: `${point.percent * 0.8}%` }}
+                      />
+                      <span className="text-[11px] sm:text-xs text-muted-foreground">{t(point.year)}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
             ) : (
               <div className="mt-6 flex min-h-56 flex-col items-center justify-center rounded-xl border border-dashed bg-muted/40 p-6 text-center">

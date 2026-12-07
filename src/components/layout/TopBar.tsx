@@ -25,12 +25,12 @@ export function TopBar() {
             <IdCard className="h-3.5 w-3.5 text-accent" /> {t("ইআইআইএন:")} {t(SCHOOL.eiin)}
           </span>
         </div>
-        <div className="shrink-0 flex items-center gap-2">
+        <div className="shrink-0 flex items-center gap-1.5 sm:gap-2">
           <a
             href="/portal"
-            className="hidden sm:inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-accent hover:text-accent-foreground transition-colors"
+            className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 sm:px-2.5 sm:py-1 text-[11px] font-semibold text-white hover:bg-accent hover:text-accent-foreground transition-colors"
           >
-            <UserCheck className="h-3.5 w-3.5" />
+            <UserCheck className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
             {t("পোর্টাল")}
           </a>
           <div

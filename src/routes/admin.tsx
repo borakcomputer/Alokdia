@@ -522,47 +522,52 @@ function AdminPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-muted/40 font-sans">
+    <div className="min-h-screen overflow-x-clip bg-muted/40 font-sans">
       <header className="no-print sticky top-0 z-20 border-b bg-card">
-        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3">
-          <img src={logo} alt="" className="h-9 w-9 object-contain" />
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2.5 px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3">
+          <img src={logo} alt="" className="h-8 w-8 shrink-0 object-contain sm:h-9 sm:w-9" />
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-base font-bold leading-tight">
+            <h1 className="truncate text-sm font-bold leading-tight sm:text-base">
               Admin & School Management Panel
             </h1>
-            <p className="truncate text-xs text-muted-foreground">
+            <p className="truncate text-[11px] text-muted-foreground sm:text-xs">
               Alokdia High School · Signed in as {user.username} ({user.role})
             </p>
           </div>
-          <Button asChild variant="outline" size="sm">
-            <Link to="/portal">Portal</Link>
-          </Button>
-          <Button asChild variant="outline" size="sm">
-            <Link to="/" target="_blank">
-              <ExternalLink /> View Website
-            </Link>
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={async () => {
-              try {
-                await adminLogout();
-              } catch (error) {
-                console.error("Could not end admin session:", error);
-              } finally {
-                setUser(null);
-              }
-            }}
-          >
-            <LogOut /> Log Out
-          </Button>
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <Button asChild variant="outline" size="sm" className="h-8 px-2.5 text-xs sm:h-9 sm:px-3 sm:text-sm">
+              <Link to="/portal">Portal</Link>
+            </Button>
+            <Button asChild variant="outline" size="sm" className="h-8 px-2.5 text-xs sm:h-9 sm:px-3 sm:text-sm">
+              <Link to="/" target="_blank">
+                <ExternalLink className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                <span className="hidden sm:inline">View Website</span>
+              </Link>
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-8 px-2.5 text-xs sm:h-9 sm:px-3 sm:text-sm"
+              onClick={async () => {
+                try {
+                  await adminLogout();
+                } catch (error) {
+                  console.error("Could not end admin session:", error);
+                } finally {
+                  setUser(null);
+                }
+              }}
+            >
+              <LogOut className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              <span className="hidden sm:inline">Log Out</span>
+            </Button>
+          </div>
         </div>
       </header>
 
-      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 md:grid-cols-[240px_1fr]">
+      <div className="mx-auto grid max-w-7xl gap-4 px-3 py-4 sm:gap-6 sm:px-4 sm:py-6 md:grid-cols-[240px_1fr]">
         <nav
-          className="no-print flex gap-2 overflow-x-auto md:flex-col md:overflow-visible"
+          className="no-print -mx-3 flex gap-2 overflow-x-auto px-3 pb-2 md:mx-0 md:flex-col md:overflow-visible md:px-0 md:pb-0"
           aria-label="Admin menu"
         >
           <p className="hidden px-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground md:block">
@@ -822,7 +827,7 @@ function CollectionManager({ section }: { section: Section }) {
         {items.map((item, index) => (
           <li
             key={item.id}
-            className="flex items-center gap-3 rounded-xl border bg-card p-3 shadow-sm"
+            className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-3 shadow-sm sm:flex-nowrap"
           >
             {section.imageKey && (
               <img
@@ -849,7 +854,7 @@ function CollectionManager({ section }: { section: Section }) {
                 </p>
               )}
             </div>
-            <div className="flex shrink-0 items-center">
+            <div className="flex w-full shrink-0 items-center justify-end border-t pt-2 sm:w-auto sm:border-t-0 sm:pt-0">
               <Button
                 variant="ghost"
                 size="icon"

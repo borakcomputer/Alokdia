@@ -216,7 +216,7 @@ function ResultsPage() {
                     {sheet.className} {sheet.section ? `· ${sheet.section}` : ""} · {sheet.academicYear}
                   </p>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                   <span
                     className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-bold ${
                       sheet.passed ? "bg-emerald-500/15 text-emerald-700" : "bg-destructive/15 text-destructive"
@@ -236,7 +236,7 @@ function ResultsPage() {
                 </div>
               </div>
 
-              <div className="grid gap-4 rounded-xl bg-muted/40 p-4 text-sm sm:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3 rounded-xl bg-muted/40 p-4 text-sm sm:grid-cols-4 sm:gap-4">
                 <div>
                   <p className="text-xs text-muted-foreground">{localized("শিক্ষার্থীর নাম", "Student Name")}</p>
                   <p className="font-bold">{localized(sheet.studentNameBn, sheet.studentNameEn)}</p>

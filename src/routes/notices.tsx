@@ -52,7 +52,7 @@ function NoticesPage() {
       <section className="dashboard-surface px-4 py-12 sm:py-16">
         <div className="mx-auto max-w-7xl space-y-6">
           <div className="dashboard-panel flex flex-wrap items-center justify-between gap-4 p-5">
-            <label className="relative flex-1 min-w-[240px]">
+            <label className="relative w-full min-w-0 sm:min-w-[240px] sm:flex-1">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <input
                 type="search"

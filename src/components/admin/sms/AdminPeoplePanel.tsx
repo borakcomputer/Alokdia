@@ -610,8 +610,8 @@ export function AdminClassesPanel() {
           </form>
           <div className="space-y-2">
             {classes.map((c) => (
-              <div key={c.id} className="flex items-center justify-between rounded-xl border bg-background p-3 text-sm">
-                <div>
+              <div key={c.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-background p-3 text-sm">
+                <div className="min-w-0 flex-1">
                   <strong>{c.name} — Section {c.section}</strong> ({c.academicYear})
                   <p className="text-xs text-muted-foreground">Capacity: {c.capacity ?? 60} · {c.classTeacherName || "Unassigned"}</p>
                 </div>
@@ -651,8 +651,8 @@ export function AdminClassesPanel() {
           </form>
           <div className="space-y-2 max-h-80 overflow-y-auto">
             {subjects.map((s) => (
-              <div key={s.id} className="flex items-center justify-between rounded-xl border bg-background p-3 text-sm">
-                <div>
+              <div key={s.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-background p-3 text-sm">
+                <div className="min-w-0 flex-1">
                   <strong>{s.nameBn}</strong> ({s.code}) · {s.className}
                   <p className="text-xs text-muted-foreground">Marks: {s.fullMarks} · Teacher: {s.teacherName || "—"}</p>
                 </div>

@@ -99,7 +99,7 @@ export function Footer() {
         </div>
       </div>
       <div className="h-1 bg-rule" />
-      <div className="flex flex-col items-center justify-between gap-2 px-10 py-4 text-center text-xs opacity-75 sm:flex-row">
+      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 text-center text-xs opacity-75 sm:flex-row">
         <p>{localized(SCHOOL.copyright, SCHOOL.copyrightEn)}</p>
         <div className="flex flex-wrap items-center justify-center gap-3">
           <a href="/privacy-policy" className="hover:text-accent hover:underline">

@@ -54,13 +54,13 @@ export function ResultsChart({ results }: { results: Record<string, ResultPoint[
                 {t("এসএসসি ফলাফল")}
               </h3>
               {exams.length > 0 && (
-                <div className="flex rounded-xl bg-muted p-1">
+                <div className="flex flex-wrap rounded-xl bg-muted p-1">
                   {exams.map((key) => (
                     <button
                       key={key}
                       onClick={() => setExam(key)}
                       aria-pressed={exam === key}
-                      className={`rounded-lg px-4 py-2 text-sm font-semibold ${exam === key ? "bg-card text-primary shadow-sm" : "text-muted-foreground"}`}
+                      className={`rounded-lg px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-semibold ${exam === key ? "bg-card text-primary shadow-sm" : "text-muted-foreground"}`}
                     >
                       {t(key)}
                     </button>
@@ -70,20 +70,22 @@ export function ResultsChart({ results }: { results: Record<string, ResultPoint[
             </div>
 
             {points.length > 0 ? (
-              <div className="mt-6 flex h-64 items-end gap-4 rounded-xl bg-muted/50 p-5">
-                {points.map((point) => (
-                  <div
-                    key={point.year}
-                    className="flex h-full flex-1 flex-col items-center justify-end gap-2"
-                  >
-                    <strong className="text-sm text-primary">{t(`${point.percent}%`)}</strong>
+              <div className="mt-6 overflow-x-auto rounded-xl bg-muted/50">
+                <div className="flex h-60 sm:h-64 min-w-[280px] items-end gap-2 sm:gap-4 p-3 sm:p-5">
+                  {points.map((point) => (
                     <div
-                      className="w-full max-w-16 rounded-t-md bg-primary"
-                      style={{ height: `${point.percent * 0.8}%` }}
-                    />
-                    <span className="text-xs text-muted-foreground">{t(point.year)}</span>
-                  </div>
-                ))}
+                      key={point.year}
+                      className="flex h-full min-w-[40px] flex-1 flex-col items-center justify-end gap-1.5 sm:gap-2"
+                    >
+                      <strong className="text-xs sm:text-sm text-primary">{t(`${point.percent}%`)}</strong>
+                      <div
+                        className="w-full max-w-16 rounded-t-md bg-primary"
+                        style={{ height: `${point.percent * 0.8}%` }}
+                      />
+                      <span className="text-[11px] sm:text-xs text-muted-foreground">{t(point.year)}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
             ) : (
               <div className="mt-6 flex min-h-56 flex-col items-center justify-center rounded-xl border border-dashed bg-muted/40 p-6 text-center">

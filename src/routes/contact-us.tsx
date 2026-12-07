@@ -105,13 +105,13 @@ function ContactPage() {
   ];
 
   return (
-    <div id="top" className="min-h-screen bg-background font-sans">
+    <div id="top" className="min-h-screen overflow-x-clip bg-background font-sans">
       <TopBar />
       <SiteHeader leaders={leaders} />
       <LinkStrip />
 
       <main>
-        <section className="relative isolate overflow-hidden bg-navbar px-4 py-16 text-topbar-foreground sm:py-24">
+        <section className="relative isolate overflow-hidden bg-navbar px-4 py-12 text-topbar-foreground sm:py-20 md:py-24">
           <div className="ct-blob ct-blob-a" aria-hidden="true" />
           <div className="ct-blob ct-blob-b" aria-hidden="true" />
           <div
@@ -119,11 +119,11 @@ function ContactPage() {
             aria-hidden="true"
           />
           <div className="ct-rise relative mx-auto max-w-7xl">
-            <p className="inline-flex items-center gap-2 text-sm font-semibold text-accent">
-              <span className="h-0.5 w-8 bg-accent" /> {t("যোগাযোগ")}
+            <p className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-accent">
+              <span className="h-0.5 w-6 sm:w-8 bg-accent" /> {t("যোগাযোগ")}
             </p>
-            <h1 className="mt-3 text-4xl font-bold sm:text-6xl">{t("যোগাযোগ করুন")}</h1>
-            <p className="mt-4 max-w-2xl text-base opacity-85 sm:text-lg">
+            <h1 className="mt-3 text-3xl font-bold sm:text-5xl md:text-6xl">{t("যোগাযোগ করুন")}</h1>
+            <p className="mt-3 sm:mt-4 max-w-2xl text-sm sm:text-lg opacity-85">
               {t("আলোকদিয়া উচ্চ বিদ্যালয়ের সঙ্গে যোগাযোগ করতে নিচের তথ্য ব্যবহার করুন।")}
             </p>
             <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-sm backdrop-blur">

@@ -139,8 +139,8 @@ export function AdminFeesPanel() {
 
           <div className="space-y-2 max-h-72 overflow-y-auto">
             {payments.map((p) => (
-              <div key={p.id} className="flex items-center justify-between rounded-lg border bg-background p-2.5 text-xs">
-                <div>
+              <div key={p.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-background p-2.5 text-xs">
+                <div className="min-w-0 flex-1 break-words">
                   <strong>{p.studentName}</strong> ({p.receiptNo}) · ৳{p.amountPaid}/৳{p.amountDue} [{p.status}]
                 </div>
                 <div className="flex gap-1">
@@ -255,8 +255,8 @@ export function AdminLibraryPanel() {
           </form>
           <div className="space-y-2 max-h-64 overflow-y-auto">
             {issues.map((iss) => (
-              <div key={iss.id} className="flex items-center justify-between rounded-lg border bg-background p-2.5 text-xs">
-                <div>
+              <div key={iss.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-background p-2.5 text-xs">
+                <div className="min-w-0 flex-1 break-words">
                   <strong>{iss.bookTitle}</strong> → {iss.borrowerName} ({iss.borrowerId})
                   <p className="text-muted-foreground">Due: {iss.dueDate} · Status: {iss.status}</p>
                 </div>

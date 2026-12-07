@@ -190,36 +190,36 @@ export function AdminLogin({ onSuccess }: { onSuccess: (user: AdminUser) => void
     <div className="admin-login-page relative min-h-screen overflow-hidden bg-[#eef6ff] font-sans text-[#0b2f5e]">
       <div className="relative mx-auto grid min-h-screen max-w-[1600px] grid-cols-1 lg:grid-cols-[1.1fr_0.9fr]">
         {/* ───────── Left: hero ───────── */}
-        <section className="relative isolate flex min-h-[340px] flex-col overflow-hidden text-white lg:min-h-screen">
+        <section className="relative isolate flex min-h-[240px] flex-col overflow-hidden text-white sm:min-h-[320px] lg:min-h-screen">
           <img
             src={building}
             alt=""
             className="absolute inset-0 -z-20 h-full w-full object-cover object-center"
           />
-          <div className="absolute inset-0 -z-10 bg-gradient-to-b lg:from-[#0a5cc2]/50 lg:via-[#0a5cc2]/30 to-transparent" />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#0a3a78]/65 via-[#0a5cc2]/40 to-[#0a3a78]/50 lg:from-[#0a5cc2]/50 lg:via-[#0a5cc2]/30 lg:to-transparent" />
 
           {/* Brand */}
-          <div className="flex items-center gap-4 px-6 pt-6 sm:px-10 lg:px-14 lg:pt-10">
+          <div className="flex items-center gap-3 px-4 pt-5 sm:gap-4 sm:px-10 sm:pt-6 lg:px-14 lg:pt-10">
             <GraduationCap
-              className="h-12 w-12 shrink-0 sm:h-14 sm:w-14"
+              className="h-10 w-10 shrink-0 sm:h-14 sm:w-14"
               fill="currentColor"
               strokeWidth={1.4}
             />
-            <div>
-              <p className="text-2xl font-semibold tracking-tight sm:text-4xl">{SCHOOL_NAME}</p>
-              <p className="text-sm italic tracking-wide text-blue-50 sm:text-lg">
-                Learn <span className="px-2">•</span> Grow <span className="px-2">•</span> Excel
+            <div className="min-w-0">
+              <p className="truncate text-xl font-semibold tracking-tight sm:text-4xl">{SCHOOL_NAME}</p>
+              <p className="text-xs italic tracking-wide text-blue-50 sm:text-lg">
+                Learn <span className="px-1.5 sm:px-2">•</span> Grow <span className="px-1.5 sm:px-2">•</span> Excel
               </p>
             </div>
           </div>
 
           {/* Welcome band */}
           <div className="flex flex-1 items-center">
-            <div className="w-full lg:bg-white/10 px-6 py-5 text-center backdrop-blur-[1.5px] lg:backdrop-blur-[2px] sm:px-10 lg:px-16 lg:py-6 ">
-              <h2 className="text-4xl lg:mr-21 font-bold tracking-tight drop-shadow sm:text-5xl lg:text-6xl">
+            <div className="w-full px-4 py-4 text-center backdrop-blur-[1.5px] sm:px-10 sm:py-5 lg:bg-white/10 lg:px-16 lg:py-6 lg:backdrop-blur-[2px]">
+              <h2 className="text-3xl font-bold tracking-tight drop-shadow sm:text-5xl lg:mr-21 lg:text-6xl">
                 Welcome Back!
               </h2>
-              <p className="mt-3 text-lg font-medium leading-snug sm:text-2xl lg:ml-24 lg:max-w-md lg:text-center">
+              <p className="mt-2 text-base font-medium leading-snug sm:mt-3 sm:text-2xl lg:ml-24 lg:max-w-md lg:text-center">
                 Manage Your School
                 <br />
                 with Ease and Efficiency
@@ -275,18 +275,18 @@ export function AdminLogin({ onSuccess }: { onSuccess: (user: AdminUser) => void
         </section>
 
         {/* ───────── Right: login / registration card ───────── */}
-        <section className="relative flex items-center justify-center px-4 py-8 sm:px-8 lg:px-10">
+        <section className="relative flex items-center justify-center px-3 py-6 sm:px-8 sm:py-8 lg:px-10">
           <form
             onSubmit={submit}
-            className="admin-login-card relative w-full max-w-[460px] overflow-hidden rounded-3xl bg-white px-6 pb-16 pt-6 shadow-[0_20px_55px_rgba(16,71,130,0.18)] sm:px-8"
+            className="admin-login-card relative w-full max-w-[460px] overflow-hidden rounded-3xl bg-white px-5 pb-12 pt-5 shadow-[0_20px_55px_rgba(16,71,130,0.18)] sm:px-8 sm:pb-16 sm:pt-6"
           >
             <div className="relative z-10">
               <img
                 src={logo}
                 alt={`${SCHOOL_NAME} logo`}
-                className="mx-auto h-28 w-28 rounded-full object-contain sm:h-32 sm:w-32"
+                className="mx-auto h-24 w-24 rounded-full object-contain sm:h-32 sm:w-32"
               />
-              <h1 className="mt-2 text-center text-3xl font-extrabold tracking-tight text-[#0a3f82] sm:text-4xl">
+              <h1 className="mt-2 text-center text-2xl font-extrabold tracking-tight text-[#0a3f82] sm:text-4xl">
                 {mode === "login"
                   ? "Admin Login"
                   : mode === "register"

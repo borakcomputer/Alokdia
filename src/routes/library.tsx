@@ -110,21 +110,21 @@ function LibraryPage() {
                   {localized("বইয়ের প্রাপ্যতা ও তাকের অবস্থান দেখুন।", "Search available books and shelf locations.")}
                 </p>
               </div>
-              <div className="flex flex-wrap gap-3">
-                <label className="relative">
+              <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap sm:gap-3">
+                <label className="relative w-full sm:w-auto">
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <input
                     type="search"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder={localized("বই বা লেখকের নাম...", "Search title or author...")}
-                    className="rounded-xl border bg-background py-2 pl-9 pr-3 text-sm"
+                    className="w-full rounded-xl border bg-background py-2 pl-9 pr-3 text-sm sm:w-56"
                   />
                 </label>
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="rounded-xl border bg-background px-3 py-2 text-sm"
+                  className="w-full rounded-xl border bg-background px-3 py-2 text-sm sm:w-auto"
                 >
                   <option value="all">{localized("সকল বিষয়", "All Categories")}</option>
                   {categories.slice(1).map((c) => (
